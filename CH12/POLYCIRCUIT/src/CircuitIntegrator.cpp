@@ -40,22 +40,13 @@ namespace circuit {
   };
   
 
-  void CircuitIntegrator::CircuitData::lock() {
-  if (!_locked) {
-    unsigned int size = _diffEqn.size();
-    for (size_t i=0;i<size;i++) {
-      if (!(_diffEqn[i]->dimensionality()==size)) throw std::runtime_error("Runtime error in CircuitIntegrator");
-    }
-    _locked=true;
-  }
-}
-
   FUNCTION_OBJECT_IMP(CircuitIntegrator::CircuitFunction)
 
   CircuitIntegrator::CircuitFunction::CircuitFunction(std::shared_ptr<CircuitData> & data, unsigned int index)
   :_data(data),
   _index(index)
   {
+    std::cout << _data.get() << std::endl;
   }
 
   CircuitIntegrator::CircuitFunction::~CircuitFunction() 
@@ -71,9 +62,7 @@ namespace circuit {
 
 
   double CircuitIntegrator::CircuitFunction::operator() (double t) const {
-    if (t<0) return 0;
-    if (!_data->_locked) _data->lock();
-    
+    if (t<0) return 0;    
     
     // If the cache is empty, make an entry for t=0;
     size_t nvar = _data->_startingValues.size();
@@ -95,7 +84,7 @@ namespace circuit {
     std::set<CircuitData::Data>::iterator l =_data->_fx.lower_bound(dt);
     
     // We did find an exact value (measure 0), just return it. 
-    if (l!=_data->_fx.end() && (*l).time==t) {
+    if (l!=_data->_fx.end() && l->time==t) {
       return (*l).variable[_index];
     }
     
@@ -112,8 +101,9 @@ namespace circuit {
       }
       u--;
       _data->_stepper->step(_data,*u, dt, t);
+      _data->_fx.insert(dt); // don't remove.  fix problem in integrator. 
       return dt.variable[_index];
-    }
+     }
   }
   
   CircuitIntegrator::CircuitIntegrator(const Circuit & circuit) {

@@ -1,5 +1,5 @@
 #include "Circuit/Inductor.h"
-#include "ConstitutiveFunction.h"
+#include "Circuit/Integral.h"
 
 #include <cmath>
 #include <stdexcept>
@@ -36,14 +36,11 @@ double Inductor::currentDerivativeForVoltageDrop(double voltageDrop,
 
 std::unique_ptr<Genfun::AbsFunction> Inductor::currentFromVoltage(
     Genfun::GENFUNCTION voltage, double initialCurrent) const {
-    return detail::transformFunction(voltage, detail::Operation::Integral,
-                                     -1.0 / inductanceHenrys_, initialCurrent);
+  return std::make_unique<Genfun::Integral>(voltage/(-inductanceHenrys_),initialCurrent);
 }
 
-std::unique_ptr<Genfun::AbsFunction> Inductor::voltageFromCurrent(
-    Genfun::GENFUNCTION current, double) const {
-    return detail::transformFunction(current, detail::Operation::Derivative,
-                                     -inductanceHenrys_);
+std::unique_ptr<Genfun::AbsFunction> Inductor::voltageFromCurrent(Genfun::GENFUNCTION current, double) const {
+  return std::unique_ptr<Genfun::AbsFunction> ((current.prime()*(-inductanceHenrys_)).clone());
 }
 
   const std::vector<std::pair<double,double>> &Inductor::symbol() const {

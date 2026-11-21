@@ -9,6 +9,7 @@ set(CMAKE_CXX_EXTENSIONS OFF)
 
 find_package(Qat                 REQUIRED)
 find_package(Circuit             REQUIRED)
+find_package(OpenMP              REQUIRED)
 
 set(CMAKE_MACOSX_RPATH 1)
 set(CMAKE_BUILD_RPATH "${Qat_DIR}/../..")

@@ -1,5 +1,4 @@
 #include "Circuit/Resistor.h"
-#include "ConstitutiveFunction.h"
 
 #include <cmath>
 #include <stdexcept>
@@ -34,11 +33,11 @@ namespace circuit {
   }
   
   std::unique_ptr<Genfun::AbsFunction> Resistor::currentFromVoltage(Genfun::GENFUNCTION voltage, double) const {
-    return detail::transformFunction(voltage, detail::Operation::Scale,1.0 / resistanceOhms_);
+    return std::unique_ptr<Genfun::AbsFunction>((voltage/resistanceOhms_).clone());
   }
   
   std::unique_ptr<Genfun::AbsFunction> Resistor::voltageFromCurrent(Genfun::GENFUNCTION current, double) const {
-    return detail::transformFunction(current, detail::Operation::Scale,resistanceOhms_);
+    return std::unique_ptr<Genfun::AbsFunction>((current*resistanceOhms_).clone());
   }
   
   const std::vector<std::pair<double,double>> &  Resistor::symbol() const {

@@ -1,5 +1,6 @@
 #include "Circuit/Capacitor.h"
-#include "ConstitutiveFunction.h"
+#include "Circuit/Integral.h"
+//#include "ConstitutiveFunction.h"
 
 #include <cmath>
 #include <stdexcept>
@@ -36,14 +37,13 @@ double Capacitor::voltageDerivativeForCurrent(double currentAmps,
 
 std::unique_ptr<Genfun::AbsFunction> Capacitor::currentFromVoltage(
     Genfun::GENFUNCTION voltage, double) const {
-    return detail::transformFunction(voltage, detail::Operation::Derivative,
-                                     capacitanceFarads_);
+  return std::unique_ptr<Genfun::AbsFunction> ((voltage.prime()*capacitanceFarads_).clone());
 }
 
 std::unique_ptr<Genfun::AbsFunction> Capacitor::voltageFromCurrent(
     Genfun::GENFUNCTION current, double initialVoltage) const {
-    return detail::transformFunction(current, detail::Operation::Integral,
-                                     1.0 / capacitanceFarads_, initialVoltage);
+  return std::make_unique<Genfun::Integral>(current/capacitanceFarads_,initialVoltage);
+    
 }
 
   const std::vector<std::pair<double,double>> &  Capacitor::symbol() const {

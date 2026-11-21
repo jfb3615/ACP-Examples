@@ -4,6 +4,7 @@
 #include "Circuit/Inductor.h"
 #include "Circuit/Resistor.h"
 #include "Circuit/Wire.h"
+#include "Circuit/Path.h"
 #include "CircuitViewer.h"
 
 #include <QApplication>
@@ -49,12 +50,35 @@ int main(int argc, char* argv[]) {
   wire5.connectTerminal(0,nodeG); wire5.connectTerminal(1,nodeH);
 
   // Connections::elements to nodes:
-  source1.connectTerminal(0, nodeA);  source1.connectTerminal(1, nodeE);
+  source1.connectTerminal(0, nodeE);  source1.connectTerminal(1, nodeA);
   resistor1.connectTerminal(0, nodeA); resistor1.connectTerminal(1, nodeB);
   resistor2.connectTerminal(0, nodeD); resistor2.connectTerminal(1, nodeH);
   capacitor1.connectTerminal(0, nodeB); capacitor1.connectTerminal(1, nodeF);
   inductor1.connectTerminal(0, nodeC); inductor1.connectTerminal(1, nodeG);
 
+  PathMonger monger(model);
+  size_t N{monger.getNumPaths()};
+  size_t M{model.elements().size()};
+  std::cout << "Circuit configuration: " << std::endl;
+  std::cout << "====================== " << std::endl;
+  for (int j=0;j<N;j++) {
+    std::cout << " Path " << j << std::endl;
+    const auto & p=monger.getPath(j);
+    for (int k=0;k<p.distance();k++) {
+      const Path::Terminal  & t=p[k];
+      if (t.terminal==1) {
+	std::cout << t.element->name() << "\t===>" << std::endl;
+      }
+      else {
+	std::cout << "<===\t" << t.element->name() << std::endl;
+      }
+    }
+    std::cout << std::endl;
+  }
+  std::cout << std::endl;
+      
+    
+  
   // View the model:
   int qtArgc = 1;
   char* qtArgv[] = {argv[0], nullptr};

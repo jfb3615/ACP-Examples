@@ -6,6 +6,7 @@ set(CMAKE_BUILD_TYPE Release)
 set(CMAKE_CXX_STANDARD 20)
 find_package(QatGenericFunctions REQUIRED)
 find_package(Eigen3 REQUIRED)
+find_package(OpenMP REQUIRED)
 include(CMakePackageConfigHelpers)
 
 file( GLOB HEADERS include/Circuit/*.h include/Circuit/*.icc )
@@ -22,7 +23,8 @@ target_include_directories(Circuit
         $<BUILD_INTERFACE:${CMAKE_CURRENT_SOURCE_DIR}/include>
         $<INSTALL_INTERFACE:include>
 )
-target_link_libraries(Circuit PUBLIC Qat::QatGenericFunctions Eigen3::Eigen)
+target_link_libraries(Circuit PUBLIC Qat::QatGenericFunctions Eigen3::Eigen  OpenMP::OpenMP_CXX)
+
 
 
 set_target_properties( Circuit PROPERTIES

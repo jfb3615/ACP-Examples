@@ -60,21 +60,18 @@ namespace circuit {
      // Information about solution at each mesh point.
      struct Data{
        
-       std::vector<double>         variable;             // Solution
+       Eigen::VectorXd         variable;                 // Solution
     
-       double time;                                      // time
+       double time;                                       // time
        
      Data(int size): variable(size), time(0) {} 
        bool operator <  (const Data & right) const { return time < right.time; }
        bool operator == (const Data & right) const { return time==right.time; } 
      };
      
-     void lock();
      
-     std::vector<std::unique_ptr<const Genfun::AbsFunction>>   _diffEqn{};
      Eigen::VectorXd                                           _startingValues{};
      std::set<Data >                                           _fx{};
-     bool                                                      _locked{false};
      std::unique_ptr<const CircuitIntegrator::CircuitStepper>  _stepper{};
      
    private:

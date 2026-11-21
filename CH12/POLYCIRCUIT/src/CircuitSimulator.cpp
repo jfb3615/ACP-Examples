@@ -69,7 +69,7 @@ namespace circuit {
   }
   
   const Genfun::AbsFunction *CircuitSimulator::getCurrent(size_t i) const {
-    return cw_->integrator->getIndependentCurrent(i);
+    return cw_->integrator->getIndependentCurrent(3*i);
   }
   
   

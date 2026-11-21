@@ -1,5 +1,4 @@
 #include "Circuit/Wire.h"
-#include "ConstitutiveFunction.h"
 
 #include <cmath>
 #include <stdexcept>
@@ -18,11 +17,11 @@ namespace circuit {
   
   
   std::unique_ptr<Genfun::AbsFunction> Wire::currentFromVoltage(Genfun::GENFUNCTION voltage, double) const {
-    throw std::runtime_error("Wire current infinite for nonzero voltage");
+    return {};
   }
   
   std::unique_ptr<Genfun::AbsFunction> Wire::voltageFromCurrent(Genfun::GENFUNCTION current, double) const {
-    return detail::transformFunction(current, detail::Operation::Scale,0.0);
+    return {};
   }
   
   const std::vector<std::pair<double,double>> &  Wire::symbol() const {

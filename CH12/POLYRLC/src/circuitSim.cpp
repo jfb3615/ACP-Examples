@@ -41,8 +41,8 @@ int main(int argc, char* argv[]) {
   CircuitElement & source1    = model.addElement(std::make_unique<circuit::ACVoltageSource>("V1", 10.0, 50.0));
   CircuitElement & resistor1  = model.addElement(std::make_unique<circuit::Resistor>("R1", 100.0));
   CircuitElement & resistor2  = model.addElement(std::make_unique<circuit::Resistor>("R2", 200.0));
-  CircuitElement & capacitor1 = model.addElement(std::make_unique<circuit::Capacitor>("C1", 100e-6));
-  CircuitElement & inductor1 = model.addElement(std::make_unique<circuit::Inductor>("L1", 10e-3));
+  CircuitElement & capacitor1 = model.addElement(std::make_unique<circuit::Capacitor>("C1", 100E-6));
+  CircuitElement & inductor1 = model.addElement(std::make_unique<circuit::Inductor>("L1", 10E-3));
 
   // Wires
   CircuitElement & wire1 = model.addElement(std::make_unique<circuit::Wire>("W1"));
@@ -59,14 +59,14 @@ int main(int argc, char* argv[]) {
   wire5.connectTerminal(0,nodeG); wire5.connectTerminal(1,nodeH);
 
   // Connections::elements to nodes:
-  source1.connectTerminal(0, nodeA);  source1.connectTerminal(1, nodeE);
+  source1.connectTerminal(0, nodeE);  source1.connectTerminal(1, nodeA);
   resistor1.connectTerminal(0, nodeA); resistor1.connectTerminal(1, nodeB);
   resistor2.connectTerminal(0, nodeD); resistor2.connectTerminal(1, nodeH);
   capacitor1.connectTerminal(0, nodeB); capacitor1.connectTerminal(1, nodeF);
   inductor1.connectTerminal(0, nodeC); inductor1.connectTerminal(1, nodeG);
 
   // Reduce. Absorb wires into nodes. (Should this be automatically done)? 
-  model.reduce();
+  //model.reduce();
 
   // Simulate:
   circuit::CircuitSimulator simulator(model);
@@ -82,25 +82,33 @@ int main(int argc, char* argv[]) {
 
   
   // PlotViews:: create and add to window:
-  PlotView C1VoltageView({0.0,0.1,-1.0,1.0});
-  PlotView L1CurrentView({0.0,0.1,-0.2,0.2});
-  window.add(&C1VoltageView,"C1 Voltage");
-  window.add(&L1CurrentView,"L1 Current");
+  PlotView I0CurrentView({0.0,0.1,-1.0,1.0});
+  PlotView I1CurrentView({0.0,0.1,-1.0,1.0});
+  PlotView I2CurrentView({0.0,0.1,-1.0,1.0});
+  window.add(&I0CurrentView,"Current I0");
+  window.add(&I1CurrentView,"Current I1");
+  window.add(&I2CurrentView,"Current I2");
 
   // PlotFunctions from simulator:  create and add to views
-  PlotFunction1D plotC1V{*simulator.getCurrent(0)};
-  PlotFunction1D plotL1I{*simulator.getCurrent(1)};
-  C1VoltageView.add(&plotC1V);
-  L1CurrentView.add(&plotL1I);
+  PlotFunction1D plotI0{*simulator.getCurrent(0)};
+  PlotFunction1D plotI1{*simulator.getCurrent(1)};
+  PlotFunction1D plotI2{*simulator.getCurrent(2)};
+
+  I0CurrentView.add(&plotI0);
+  I1CurrentView.add(&plotI1);
+  I2CurrentView.add(&plotI2);
 
   // Label the plots:
   auto sz16=PlotStream::Size(16);
-  PlotStream(C1VoltageView.titleTextEdit()) << sz16  << "Voltage (fake implementation)" << PlotStream::EndP();
-  PlotStream(L1CurrentView.titleTextEdit()) << sz16  << "L1 Current(fake impementation)" << PlotStream::EndP();
-  PlotStream(C1VoltageView.xLabelTextEdit()) << sz16  << "time [seconds]" << PlotStream::EndP();
-  PlotStream(L1CurrentView.xLabelTextEdit()) << sz16  << "time [seconds]" << PlotStream::EndP();
-  PlotStream(C1VoltageView.yLabelTextEdit()) << sz16  << "V [Volts]"   << PlotStream::EndP();
-  PlotStream(L1CurrentView.yLabelTextEdit()) << sz16  << "I [Amperes]" << PlotStream::EndP();
+  PlotStream(I0CurrentView.titleTextEdit())  << sz16  << "Current 0" << PlotStream::EndP();
+  PlotStream(I0CurrentView.xLabelTextEdit()) << sz16  << "time [seconds]" << PlotStream::EndP();
+  PlotStream(I0CurrentView.yLabelTextEdit())  << sz16  << "I [Amperes]"   << PlotStream::EndP();
+  PlotStream(I1CurrentView.titleTextEdit())  << sz16  << "Current 1" << PlotStream::EndP();
+  PlotStream(I1CurrentView.xLabelTextEdit()) << sz16  << "time [seconds]" << PlotStream::EndP();
+  PlotStream(I1CurrentView.yLabelTextEdit())  << sz16  << "I [Amperes]"   << PlotStream::EndP();
+  PlotStream(I2CurrentView.titleTextEdit())  << sz16  << "Current 2" << PlotStream::EndP();
+  PlotStream(I2CurrentView.xLabelTextEdit()) << sz16  << "time [seconds]" << PlotStream::EndP();
+  PlotStream(I2CurrentView.yLabelTextEdit())  << sz16  << "I [Amperes]"   << PlotStream::EndP();
 
   // Interact:
   window.show();
