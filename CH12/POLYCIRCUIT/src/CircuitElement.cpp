@@ -5,8 +5,8 @@
 
 namespace circuit {
   
-  CircuitElement::CircuitElement(std::string name, std::size_t terminalCount)
-    : name_(std::move(name)), terminals_(terminalCount, nullptr) {}
+  CircuitElement::CircuitElement(const std::string & name, std::size_t terminalCount)
+    : name_(name), terminals_(terminalCount, nullptr) {}
   
   const std::string& CircuitElement::name() const  {
     return name_;
@@ -60,12 +60,12 @@ namespace circuit {
 
     
   // Gives the current to voltage characteristics
-  std::unique_ptr<Genfun::AbsFunction> CircuitElement::currentFromVoltage(Genfun::GENFUNCTION, double) const {
+  std::unique_ptr<const Genfun::AbsFunction> CircuitElement::currentFromVoltage(Genfun::GENFUNCTION, double) const {
     return {};
   }
     
   // Gives the voltage to current characteristics
-  std::unique_ptr<Genfun::AbsFunction> CircuitElement::voltageFromCurrent(Genfun::GENFUNCTION, double) const {
+  std::unique_ptr<const Genfun::AbsFunction> CircuitElement::voltageFromCurrent(Genfun::GENFUNCTION, double) const {
     return {};
   }
 

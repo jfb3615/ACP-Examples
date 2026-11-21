@@ -6,38 +6,23 @@
 
 namespace circuit {
   
-  Resistor::Resistor(std::string name, double resistanceOhms)
-    : CircuitElement(std::move(name), 2), resistanceOhms_(resistanceOhms) {
+  Resistor::Resistor(const std::string & name, double resistanceOhms)
+    : CircuitElement(name, 2), resistanceOhms_(resistanceOhms) {
     if (!std::isfinite(resistanceOhms_) || resistanceOhms_ <= 0.0) {
       throw std::invalid_argument("Resistance must be finite and positive");
     }
   }
-  
-  std::string Resistor::type() const  {
-    return "Resistor";
-  }
-  
+    
   double Resistor::resistanceOhms() const  {
     return resistanceOhms_;
   }
   
-  double Resistor::currentForVoltageDrop(double voltageDrop) const  {
-    return voltageDrop / resistanceOhms_;
+  std::unique_ptr<const Genfun::AbsFunction> Resistor::currentFromVoltage(Genfun::GENFUNCTION voltage, double) const {
+    return std::unique_ptr<const Genfun::AbsFunction>((voltage/resistanceOhms_).clone());
   }
   
-  double Resistor::currentForVoltageDrop(double voltageDrop, double resistanceOhms) {
-    if (!std::isfinite(resistanceOhms) || resistanceOhms <= 0.0) {
-      throw std::invalid_argument("Resistance must be finite and positive");
-    }
-    return voltageDrop / resistanceOhms;
-  }
-  
-  std::unique_ptr<Genfun::AbsFunction> Resistor::currentFromVoltage(Genfun::GENFUNCTION voltage, double) const {
-    return std::unique_ptr<Genfun::AbsFunction>((voltage/resistanceOhms_).clone());
-  }
-  
-  std::unique_ptr<Genfun::AbsFunction> Resistor::voltageFromCurrent(Genfun::GENFUNCTION current, double) const {
-    return std::unique_ptr<Genfun::AbsFunction>((current*resistanceOhms_).clone());
+  std::unique_ptr<const Genfun::AbsFunction> Resistor::voltageFromCurrent(Genfun::GENFUNCTION current, double) const {
+    return std::unique_ptr<const Genfun::AbsFunction>((current*resistanceOhms_).clone());
   }
   
   const std::vector<std::pair<double,double>> &  Resistor::symbol() const {

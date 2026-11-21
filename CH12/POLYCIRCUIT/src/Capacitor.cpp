@@ -8,43 +8,25 @@
 
 namespace circuit {
 
-Capacitor::Capacitor(std::string name, double capacitanceFarads)
-    : CircuitElement(std::move(name), 2), capacitanceFarads_(capacitanceFarads) {
+  Capacitor::Capacitor(const std::string & name, double capacitanceFarads)
+    : CircuitElement(name,2), capacitanceFarads_(capacitanceFarads) {
     if (!std::isfinite(capacitanceFarads_) || capacitanceFarads_ <= 0.0) {
-        throw std::invalid_argument("Capacitance must be finite and positive");
+      throw std::invalid_argument("Capacitance must be finite and positive");
     }
-}
-
-std::string Capacitor::type() const  {
-    return "Capacitor";
-}
-
-double Capacitor::capacitanceFarads() const  {
+  }
+  
+  
+  double Capacitor::capacitanceFarads() const  {
     return capacitanceFarads_;
-}
-
-double Capacitor::voltageDerivativeForCurrent(double currentAmps) const  {
-    return currentAmps / capacitanceFarads_;
-}
-
-double Capacitor::voltageDerivativeForCurrent(double currentAmps,
-                                              double capacitanceFarads) {
-    if (!std::isfinite(capacitanceFarads) || capacitanceFarads <= 0.0) {
-        throw std::invalid_argument("Capacitance must be finite and positive");
-    }
-    return currentAmps / capacitanceFarads;
-}
-
-std::unique_ptr<Genfun::AbsFunction> Capacitor::currentFromVoltage(
-    Genfun::GENFUNCTION voltage, double) const {
-  return std::unique_ptr<Genfun::AbsFunction> ((voltage.prime()*capacitanceFarads_).clone());
-}
-
-std::unique_ptr<Genfun::AbsFunction> Capacitor::voltageFromCurrent(
-    Genfun::GENFUNCTION current, double initialVoltage) const {
-  return std::make_unique<Genfun::Integral>(current/capacitanceFarads_,initialVoltage);
-    
-}
+  }
+  
+  std::unique_ptr<const Genfun::AbsFunction> Capacitor::currentFromVoltage(Genfun::GENFUNCTION voltage, double) const {
+    return std::unique_ptr<const Genfun::AbsFunction> ((voltage.prime()*capacitanceFarads_).clone());
+  }
+  
+  std::unique_ptr<const Genfun::AbsFunction> Capacitor::voltageFromCurrent(Genfun::GENFUNCTION current, double initialVoltage) const {
+    return std::make_unique<const Genfun::Integral>(current/capacitanceFarads_,initialVoltage);
+  }
 
   const std::vector<std::pair<double,double>> &  Capacitor::symbol() const {
     static std::vector<std::pair<double,double>> mySymbol{{-25.0, 0.0},
@@ -55,7 +37,7 @@ std::unique_ptr<Genfun::AbsFunction> Capacitor::voltageFromCurrent(
 							  {5.0, 12.0},
 							  {5.0, 0.0},
 							  {25.0,0.0}};
-
+    
     return mySymbol;
   }
   

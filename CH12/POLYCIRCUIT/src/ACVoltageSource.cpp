@@ -70,10 +70,6 @@ namespace circuit {
     }
   }
 
-  std::string ACVoltageSource::type() const  {
-    return "ACVoltageSource";
-  }
-
   double ACVoltageSource::peakVoltageVolts() const  {
     return peakVoltageVolts_;
   }

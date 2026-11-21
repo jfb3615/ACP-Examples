@@ -12,9 +12,6 @@ public:
   //Constructor:
   ACVoltageSource(const std::string & name, double peakVoltageVolts,double frequencyHertz, double phaseRadians = 0.0);
 
-  // Type:
-  std::string type() const  override;
-
   // Get amplitude:
   double peakVoltageVolts() const ;
 

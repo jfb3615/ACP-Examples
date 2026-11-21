@@ -7,41 +7,25 @@
 
 namespace circuit {
 
-Inductor::Inductor(std::string name, double inductanceHenrys)
-    : CircuitElement(std::move(name), 2), inductanceHenrys_(inductanceHenrys) {
+  Inductor::Inductor(const std::string & name, double inductanceHenrys)
+    : CircuitElement(name, 2), inductanceHenrys_(inductanceHenrys) {
     if (!std::isfinite(inductanceHenrys_) || inductanceHenrys_ <= 0.0) {
-        throw std::invalid_argument("Inductance must be finite and positive");
+      throw std::invalid_argument("Inductance must be finite and positive");
     }
-}
-
-std::string Inductor::type() const  {
-    return "Inductor";
-}
-
-double Inductor::inductanceHenrys() const  {
+  }
+  
+  double Inductor::inductanceHenrys() const  {
     return inductanceHenrys_;
-}
-
-double Inductor::currentDerivativeForVoltageDrop(double voltageDrop) const  {
-    return -voltageDrop / inductanceHenrys_;
-}
-
-double Inductor::currentDerivativeForVoltageDrop(double voltageDrop,
-                                                 double inductanceHenrys) {
-    if (!std::isfinite(inductanceHenrys) || inductanceHenrys <= 0.0) {
-        throw std::invalid_argument("Inductance must be finite and positive");
-    }
-    return -voltageDrop / inductanceHenrys;
-}
-
-std::unique_ptr<Genfun::AbsFunction> Inductor::currentFromVoltage(
-    Genfun::GENFUNCTION voltage, double initialCurrent) const {
-  return std::make_unique<Genfun::Integral>(voltage/(-inductanceHenrys_),initialCurrent);
-}
-
-std::unique_ptr<Genfun::AbsFunction> Inductor::voltageFromCurrent(Genfun::GENFUNCTION current, double) const {
-  return std::unique_ptr<Genfun::AbsFunction> ((current.prime()*(-inductanceHenrys_)).clone());
-}
+  }
+  
+  
+  std::unique_ptr<const Genfun::AbsFunction> Inductor::currentFromVoltage( Genfun::GENFUNCTION voltage, double initialCurrent) const {
+    return std::make_unique<const Genfun::Integral>(voltage/(-inductanceHenrys_),initialCurrent);
+  }
+  
+  std::unique_ptr<const Genfun::AbsFunction> Inductor::voltageFromCurrent(Genfun::GENFUNCTION current, double) const {
+    return std::unique_ptr<const Genfun::AbsFunction> ((current.prime()*(-inductanceHenrys_)).clone());
+  }
 
   const std::vector<std::pair<double,double>> &Inductor::symbol() const {
     static std::vector<std::pair<double,double>> mySymbol{{-25.0, 0.0},

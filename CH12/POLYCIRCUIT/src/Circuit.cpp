@@ -36,42 +36,5 @@ const std::vector<std::unique_ptr<CircuitElement>>& Circuit::elements() const  {
     return elements_;
 }
 
-void Circuit::reduce() {
-
-  bool repeatNeeded{true};
-  while (repeatNeeded) {
-    repeatNeeded=false;
-    CircuitNode *circuitNode0{nullptr};
-    CircuitNode *circuitNode1{nullptr};;
-    
-    for (auto i=elements_.begin();i!=elements_.end();i++) {
-      auto & e=*i;
-      if (e->type()=="Wire")  {
-	circuitNode0=e->terminal(0);
-	circuitNode1=e->terminal(1);
-	
-	e->disconnectTerminal(0);
-	e->disconnectTerminal(1);
-	elements_.erase(i);
-	repeatNeeded=true;
-	break;
-      }
-    }
-    if (circuitNode0 && circuitNode1) {
-      for (auto i=elements_.begin();i!=elements_.end();i++) {
-	auto & e=*i;
-	if (e->terminal(0)==circuitNode0) {
-	  e->connectTerminal(0,*circuitNode1);
-	}
-	else if (e->terminal(1)==circuitNode0) {
-	  e->connectTerminal(1,*circuitNode1);
-	}
-      }
-    }
-    auto nodeRemoval=std::find_if(nodes_.begin(),nodes_.end(), [circuitNode0] (std::unique_ptr<CircuitNode> & n) {return n.get()==circuitNode0;});
-    if (nodeRemoval!=nodes_.end()) nodes_.erase(nodeRemoval);
-  } 
-}
-
   
 } // namespace circuit

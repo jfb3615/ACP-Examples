@@ -30,9 +30,6 @@ namespace circuit {
     // Access to nodes:
     const std::vector<std::unique_ptr<CircuitElement>>& elements() const ;
     
-    // Reduce wires (absorb them into node for simulation).
-    void reduce();
-    
   private:
     std::vector<std::unique_ptr<CircuitNode>> nodes_;
     std::vector<std::unique_ptr<CircuitElement>> elements_;

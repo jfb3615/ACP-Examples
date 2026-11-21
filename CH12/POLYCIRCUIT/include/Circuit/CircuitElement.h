@@ -15,7 +15,7 @@ namespace circuit {
   public:
     
     //  Constructor: 
-    CircuitElement(std::string name, std::size_t terminalCount);
+    CircuitElement(const std::string & name, std::size_t terminalCount);
     
     //  Virtual Destructor
     virtual ~CircuitElement() = default;
@@ -39,10 +39,10 @@ namespace circuit {
     void disconnectTerminal(std::size_t index);
     
     // Gives the current to voltage characteristics
-    virtual std::unique_ptr<Genfun::AbsFunction> currentFromVoltage(Genfun::GENFUNCTION V, double V0 = 0.0) const;
+    virtual std::unique_ptr<const Genfun::AbsFunction> currentFromVoltage(Genfun::GENFUNCTION V, double V0 = 0.0) const;
     
     // Gives the voltage to current characteristics
-    virtual std::unique_ptr<Genfun::AbsFunction> voltageFromCurrent(Genfun::GENFUNCTION I, double I0 = 0.0) const;
+    virtual std::unique_ptr<const Genfun::AbsFunction> voltageFromCurrent(Genfun::GENFUNCTION I, double I0 = 0.0) const;
 
     // Explicit dependence on time (e.g. current sources)
     virtual const Genfun::AbsFunction *currentVsTime() const;
@@ -51,19 +51,17 @@ namespace circuit {
     virtual const Genfun::AbsFunction *voltageVsTime() const;
 
 
-    
-    // Type identification
-    virtual std::string type() const  = 0;
-
     //------------------------------------------------------------------------------
     // The following is for decoding the way in which the circuit symbol is rendered:
     //------------------------------------------------------------------------------
-    
-    // Symbol
-    virtual const std::vector<std::pair<double,double>> & symbol() const;
-    
+
     // Code for symbol drawing
     enum SymbolSegmentType { POLYLINE, ELLIPSE, CUBIC};
+    
+    // Symbol.  These give x and y positions (pixels) of polylines, ellipses, and
+    // cubic splines.  Together with the "symbolTypeAndNumber" contain information
+    // used to render an image in some system of visualization such as Qt/QImage.
+    virtual const std::vector<std::pair<double,double>> & symbol() const;
     
     // Code for symbol drawing.  Type, and number of coords.  Polylines have arbitrary length.
     // Ellipses require two pairs of numbers.  Cubics required three pairs. 
@@ -74,8 +72,8 @@ namespace circuit {
     CircuitElement(const CircuitElement&) = delete;
     CircuitElement& operator=(const CircuitElement&) = delete;
     
-    std::string name_;
-    std::vector<CircuitNode*> terminals_;
+    std::string name_;                      // Name of the element (eg. R1, C2, L3..)
+    std::vector<CircuitNode*> terminals_;   // List of the terminals 
   };
   
 } // namespace circuit

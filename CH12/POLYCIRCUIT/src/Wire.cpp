@@ -6,21 +6,15 @@
 
 namespace circuit {
 
-  Wire::Wire(std::string name)
-    : CircuitElement(std::move(name), 2) {
+  Wire::Wire(const std::string  & name)
+    : CircuitElement(name, 2) {
   }
   
-  std::string Wire::type() const  {
-    return "Wire";
-  }
-  
-  
-  
-  std::unique_ptr<Genfun::AbsFunction> Wire::currentFromVoltage(Genfun::GENFUNCTION voltage, double) const {
+  std::unique_ptr<const Genfun::AbsFunction> Wire::currentFromVoltage(Genfun::GENFUNCTION voltage, double) const {
     return {};
   }
   
-  std::unique_ptr<Genfun::AbsFunction> Wire::voltageFromCurrent(Genfun::GENFUNCTION current, double) const {
+  std::unique_ptr<const Genfun::AbsFunction> Wire::voltageFromCurrent(Genfun::GENFUNCTION current, double) const {
     return {};
   }
   
