@@ -21,7 +21,7 @@ target_link_libraries(circuitView PRIVATE Qat::QatPlotWidgets Qat::QatPlotting
   Qat::QatDataModeling Qat::QatDataAnalysis Qat::QatGenericFunctions
   Qt6::Widgets Qt6::Core CIRCUIT::Circuit)
 
-add_executable(circuitSim ${CMAKE_CURRENT_SOURCE_DIR}/src/circuitSim.cpp )
+add_executable(circuitSim ${CMAKE_CURRENT_SOURCE_DIR}/src/circuitSim.cpp  ${CMAKE_CURRENT_SOURCE_DIR}/src/CircuitViewer.cpp)
 target_link_libraries(circuitSim PRIVATE Qat::QatPlotWidgets Qat::QatPlotting
   Qat::QatDataModeling Qat::QatDataAnalysis Qat::QatGenericFunctions
   Qt6::Widgets Qt6::Core CIRCUIT::Circuit)

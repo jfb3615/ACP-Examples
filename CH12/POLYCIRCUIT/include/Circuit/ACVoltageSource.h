@@ -4,8 +4,6 @@
 
 #include <string>
 
-namespace circuit {
-
 class ACVoltageSource final : public CircuitElement {
 public:
 
@@ -39,4 +37,3 @@ private:
 
 };
 
-} // namespace circuit

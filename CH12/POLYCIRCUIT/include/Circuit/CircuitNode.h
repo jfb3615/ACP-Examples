@@ -2,7 +2,6 @@
 
 #include <cstdint>
 
-namespace circuit {
 
 struct Point {
     double x{};
@@ -24,4 +23,3 @@ private:
     Point position_;
 };
 
-} // namespace circuit

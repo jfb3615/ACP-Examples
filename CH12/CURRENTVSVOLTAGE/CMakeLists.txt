@@ -22,3 +22,12 @@ target_link_libraries(${target} PRIVATE Qat::QatPlotWidgets Qat::QatPlotting
   Qat::QatDataModeling Qat::QatDataAnalysis Qat::QatGenericFunctions
   Qt6::Widgets Qt6::Core CIRCUIT::Circuit)
 
+
+add_library (Resistor MODULE  "${CMAKE_CURRENT_SOURCE_DIR}/plugin-src/Resistor.cpp")
+install(TARGETS Resistor LIBRARY DESTINATION ${CMAKE_CURRENT_BINARY_DIR}/PLUGINS )
+
+add_library (Capacitor MODULE  "${CMAKE_CURRENT_SOURCE_DIR}/plugin-src/Capacitor.cpp")
+install(TARGETS Capacitor LIBRARY DESTINATION ${CMAKE_CURRENT_BINARY_DIR}/PLUGINS )
+
+add_library (Inductor MODULE  "${CMAKE_CURRENT_SOURCE_DIR}/plugin-src/Inductor.cpp")
+install(TARGETS Inductor LIBRARY DESTINATION ${CMAKE_CURRENT_BINARY_DIR}/PLUGINS )

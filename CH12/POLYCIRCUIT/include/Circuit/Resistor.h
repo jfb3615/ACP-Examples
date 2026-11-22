@@ -4,8 +4,6 @@
 
 #include <string>
 
-namespace circuit {
-
 class Resistor final : public CircuitElement {
 public:
 
@@ -30,4 +28,3 @@ private:
 
 };
 
-} // namespace circuit

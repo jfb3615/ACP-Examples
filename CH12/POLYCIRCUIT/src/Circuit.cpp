@@ -5,7 +5,6 @@
 #include <utility>
 #include <algorithm>
 
-namespace circuit {
 
 CircuitNode& Circuit::addNode(Point position) {
     if (nextNodeId_ == std::numeric_limits<CircuitNode::Id>::max()) {
@@ -37,4 +36,3 @@ const std::vector<std::unique_ptr<CircuitElement>>& Circuit::elements() const  {
 }
 
   
-} // namespace circuit

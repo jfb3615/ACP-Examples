@@ -7,7 +7,6 @@
 #include <vector>
 
 
-namespace circuit {
 
 class CircuitSimulator {
 public:
@@ -45,4 +44,3 @@ private:
     std::unique_ptr<Clockwork> cw_;
 };
 
-} // namespace circuit

@@ -1,7 +1,5 @@
 #include "Circuit/CircuitNode.h"
 
-namespace circuit {
-
 CircuitNode::CircuitNode(Id id, Point position)
     : id_(id), position_(position) {}
 
@@ -17,4 +15,3 @@ void CircuitNode::setPosition(Point position)  {
     position_ = position;
 }
 
-} // namespace circuit

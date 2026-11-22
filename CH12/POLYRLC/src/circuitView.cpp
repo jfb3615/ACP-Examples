@@ -13,7 +13,6 @@
 // Test program to lay out and view a simple diagram.
 // 
 int main(int argc, char* argv[]) {
-  using namespace circuit;
 
   // Model:
   Circuit model;
@@ -29,18 +28,18 @@ int main(int argc, char* argv[]) {
   CircuitNode & nodeH = model.addNode({600.0,   300.0});
 
   // Elements:
-  CircuitElement & source1    = model.addElement(std::make_unique<circuit::ACVoltageSource>("V1", 10.0, 50.0));
-  CircuitElement & resistor1  = model.addElement(std::make_unique<circuit::Resistor>("R1", 100.0));
-  CircuitElement & resistor2  = model.addElement(std::make_unique<circuit::Resistor>("R2", 200.0));
-  CircuitElement & capacitor1 = model.addElement(std::make_unique<circuit::Capacitor>("C1", 100e-6));
-  CircuitElement & inductor1 = model.addElement(std::make_unique<circuit::Inductor>("L1", 10e-3));
+  CircuitElement & source1    = model.addElement(std::make_unique<ACVoltageSource>("V1", 10.0, 50.0));
+  CircuitElement & resistor1  = model.addElement(std::make_unique<Resistor>("R1", 100.0));
+  CircuitElement & resistor2  = model.addElement(std::make_unique<Resistor>("R2", 200.0));
+  CircuitElement & capacitor1 = model.addElement(std::make_unique<Capacitor>("C1", 100e-6));
+  CircuitElement & inductor1 = model.addElement(std::make_unique<Inductor>("L1", 10e-3));
 
   // Wires
-  CircuitElement & wire1 = model.addElement(std::make_unique<circuit::Wire>("W1"));
-  CircuitElement & wire2 = model.addElement(std::make_unique<circuit::Wire>("W2"));
-  CircuitElement & wire3 = model.addElement(std::make_unique<circuit::Wire>("W3"));
-  CircuitElement & wire4 = model.addElement(std::make_unique<circuit::Wire>("W4"));
-  CircuitElement & wire5 = model.addElement(std::make_unique<circuit::Wire>("W5"));
+  CircuitElement & wire1 = model.addElement(std::make_unique<Wire>("W1"));
+  CircuitElement & wire2 = model.addElement(std::make_unique<Wire>("W2"));
+  CircuitElement & wire3 = model.addElement(std::make_unique<Wire>("W3"));
+  CircuitElement & wire4 = model.addElement(std::make_unique<Wire>("W4"));
+  CircuitElement & wire5 = model.addElement(std::make_unique<Wire>("W5"));
 
   // Connections: wires to nodes:
   wire1.connectTerminal(0,nodeB); wire1.connectTerminal(1,nodeC);
@@ -83,7 +82,7 @@ int main(int argc, char* argv[]) {
   int qtArgc = 1;
   char* qtArgv[] = {argv[0], nullptr};
   QApplication application(qtArgc, qtArgv);
-  circuit::visualization::CircuitView viewer(model);
+  CircuitView viewer(model);
   countLoops(model);
   viewer.setWindowTitle(QStringLiteral("RLC Circuit"));
   viewer.show();

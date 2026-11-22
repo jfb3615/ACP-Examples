@@ -4,8 +4,6 @@
 
 #include <string>
 
-namespace circuit {
-
 class Capacitor final : public CircuitElement {
 public:
 
@@ -29,4 +27,3 @@ private:
 
 };
 
-} // namespace circuit

@@ -4,29 +4,25 @@
 #include <stdexcept>
 #include <utility>
 
-namespace circuit {
+Wire::Wire(const std::string  & name)
+  : CircuitElement(name, 2) {
+}
 
-  Wire::Wire(const std::string  & name)
-    : CircuitElement(name, 2) {
-  }
-  
-  std::unique_ptr<const Genfun::AbsFunction> Wire::currentFromVoltage(Genfun::GENFUNCTION voltage, double) const {
-    return {};
-  }
-  
-  std::unique_ptr<const Genfun::AbsFunction> Wire::voltageFromCurrent(Genfun::GENFUNCTION current, double) const {
-    return {};
-  }
-  
-  const std::vector<std::pair<double,double>> &  Wire::symbol() const {
-    static std::vector<std::pair<double,double>> mySymbol{{-25.0, 0.0},
-							  {25.0, 0.0}};
-    return mySymbol;
-  }
-  const std::vector<std::pair<CircuitElement::SymbolSegmentType, size_t>> & Wire::symbolTypeAndNumber() const {
-    static std::vector<std::pair<SymbolSegmentType, size_t>> typeAndNumber{{CircuitElement::POLYLINE,2}};
-    return typeAndNumber;
-  }
-  
-  
-} // namespace circuit
+std::unique_ptr<const Genfun::AbsFunction> Wire::currentFromVoltage(Genfun::GENFUNCTION voltage, double) const {
+  return {};
+}
+
+std::unique_ptr<const Genfun::AbsFunction> Wire::voltageFromCurrent(Genfun::GENFUNCTION current, double) const {
+  return {};
+}
+
+const std::vector<std::pair<double,double>> &  Wire::symbol() const {
+  static std::vector<std::pair<double,double>> mySymbol{{-25.0, 0.0},
+							{25.0, 0.0}};
+  return mySymbol;
+}
+const std::vector<std::pair<CircuitElement::SymbolSegmentType, size_t>> & Wire::symbolTypeAndNumber() const {
+  static std::vector<std::pair<SymbolSegmentType, size_t>> typeAndNumber{{CircuitElement::POLYLINE,2}};
+  return typeAndNumber;
+}
+

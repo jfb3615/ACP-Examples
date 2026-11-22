@@ -17,13 +17,18 @@
 #include <QatPlotting/PRectF.h>
 #include <QatPlotting/PlotFunction1D.h>
 #include <iostream>
+#include "CircuitViewer.h"
 
 //
 // Test program to lay out and view a simple diagram.
-// 
-int main(int argc, char* argv[]) {
-  using namespace circuit;
+//
 
+// This routine creates a simple circuit with an AC voltage source, two
+// resistor, one capacitor and one inductor.
+
+Circuit createCircuit (){
+  
+  
   // Model:
   Circuit model;
 
@@ -38,18 +43,18 @@ int main(int argc, char* argv[]) {
   CircuitNode & nodeH = model.addNode({600.0,   300.0});
 
   // Elements:
-  CircuitElement & source1    = model.addElement(std::make_unique<circuit::ACVoltageSource>("V1", 10.0, 50.0));
-  CircuitElement & resistor1  = model.addElement(std::make_unique<circuit::Resistor>("R1", 100.0));
-  CircuitElement & resistor2  = model.addElement(std::make_unique<circuit::Resistor>("R2", 200.0));
-  CircuitElement & capacitor1 = model.addElement(std::make_unique<circuit::Capacitor>("C1", 100E-6));
-  CircuitElement & inductor1 = model.addElement(std::make_unique<circuit::Inductor>("L1", 10E-3));
+  CircuitElement & source1    = model.addElement(std::make_unique<ACVoltageSource>("V1", 10.0, 50.0));
+  CircuitElement & resistor1  = model.addElement(std::make_unique<Resistor>("R1", 100.0));
+  CircuitElement & resistor2  = model.addElement(std::make_unique<Resistor>("R2", 200.0));
+  CircuitElement & capacitor1 = model.addElement(std::make_unique<Capacitor>("C1", 100E-6));
+  CircuitElement & inductor1 = model.addElement(std::make_unique<Inductor>("L1", 10E-3));
 
   // Wires
-  CircuitElement & wire1 = model.addElement(std::make_unique<circuit::Wire>("W1"));
-  CircuitElement & wire2 = model.addElement(std::make_unique<circuit::Wire>("W2"));
-  CircuitElement & wire3 = model.addElement(std::make_unique<circuit::Wire>("W3"));
-  CircuitElement & wire4 = model.addElement(std::make_unique<circuit::Wire>("W4"));
-  CircuitElement & wire5 = model.addElement(std::make_unique<circuit::Wire>("W5"));
+  CircuitElement & wire1 = model.addElement(std::make_unique<Wire>("W1"));
+  CircuitElement & wire2 = model.addElement(std::make_unique<Wire>("W2"));
+  CircuitElement & wire3 = model.addElement(std::make_unique<Wire>("W3"));
+  CircuitElement & wire4 = model.addElement(std::make_unique<Wire>("W4"));
+  CircuitElement & wire5 = model.addElement(std::make_unique<Wire>("W5"));
 
   // Connections: wires to nodes:
   wire1.connectTerminal(0,nodeB); wire1.connectTerminal(1,nodeC);
@@ -65,14 +70,33 @@ int main(int argc, char* argv[]) {
   capacitor1.connectTerminal(0, nodeB); capacitor1.connectTerminal(1, nodeF);
   inductor1.connectTerminal(0, nodeC); inductor1.connectTerminal(1, nodeG);
 
-  // Reduce. Absorb wires into nodes. (Should this be automatically done)? 
-  //model.reduce();
+  return model;
+}
 
-  // Simulate:
-  circuit::CircuitSimulator simulator(model);
+#include <errno.h>
 
+int displayCircuit (const Circuit & model) {
+
+  // Create the application:
+  int argc=1;
+  QApplication application(argc, &program_invocation_short_name);
+
+  // Create a visualizer:
+  CircuitView viewer(model);
+  viewer.setWindowTitle(QStringLiteral("RLC Circuit"));
+
+  // Interact:
+  viewer.show();
+  return application.exec();
+}
+
+int displayResults( const CircuitSimulator & simulator) {
+
+  // Create the application:
+  int argc=1;
+  QApplication application(argc, &program_invocation_short_name);
+  
   // Prepare application, window, toolbar, quit button & shortcut:
-  QApplication application(argc, argv);
   MultipleViewWindow window;
   window.setWindowTitle(QStringLiteral("RLC Circuit"));
   QToolBar *toolBar=window.addToolBar("Tools");
@@ -80,37 +104,57 @@ int main(int argc, char* argv[]) {
   quitAction->setShortcut(QKeySequence("q"));
   QObject::connect(quitAction, &QAction::triggered, qApp, &QApplication::quit);
 
+  // PlotViews and Plots:
+  std::vector<std::unique_ptr<PlotView>> pv;
+  std::vector<PlotFunction1D>            plots;
+
+  // For each independent current...
+  for (int i=0;i<simulator.getNumCurrents();i++) {
+
+    // Create a view for the current:
+    pv.emplace_back(new PlotView({0.0,0.1,-1.0,1.0}));
+
+    // Add it to the window:
+    window.add(pv.back().get(),"Current I" + std::to_string(i));
+
+    // Label the view:
+    auto sz16=PlotStream::Size(16);
+    PlotStream(pv.back()->titleTextEdit())  << sz16  << "Current 0" << PlotStream::EndP();
+    PlotStream(pv.back()->xLabelTextEdit()) << sz16  << "time [seconds]" << PlotStream::EndP();
+    PlotStream(pv.back()->yLabelTextEdit())  << sz16  << "I [Amperes]"   << PlotStream::EndP();
+
+    // Create a plot for the view:
+    plots.emplace_back(*simulator.getCurrent(i));
+  }
+
+  // Add the plots to the view:    std::string wLabel=
+
+  for (int i=0;i<simulator.getNumCurrents();i++) pv[i]->add(&plots[i]);
   
-  // PlotViews:: create and add to window:
-  PlotView I0CurrentView({0.0,0.1,-1.0,1.0});
-  PlotView I1CurrentView({0.0,0.1,-1.0,1.0});
-  PlotView I2CurrentView({0.0,0.1,-1.0,1.0});
-  window.add(&I0CurrentView,"Current I0");
-  window.add(&I1CurrentView,"Current I1");
-  window.add(&I2CurrentView,"Current I2");
-
-  // PlotFunctions from simulator:  create and add to views
-  PlotFunction1D plotI0{*simulator.getCurrent(0)};
-  PlotFunction1D plotI1{*simulator.getCurrent(1)};
-  PlotFunction1D plotI2{*simulator.getCurrent(2)};
-
-  I0CurrentView.add(&plotI0);
-  I1CurrentView.add(&plotI1);
-  I2CurrentView.add(&plotI2);
-
-  // Label the plots:
-  auto sz16=PlotStream::Size(16);
-  PlotStream(I0CurrentView.titleTextEdit())  << sz16  << "Current 0" << PlotStream::EndP();
-  PlotStream(I0CurrentView.xLabelTextEdit()) << sz16  << "time [seconds]" << PlotStream::EndP();
-  PlotStream(I0CurrentView.yLabelTextEdit())  << sz16  << "I [Amperes]"   << PlotStream::EndP();
-  PlotStream(I1CurrentView.titleTextEdit())  << sz16  << "Current 1" << PlotStream::EndP();
-  PlotStream(I1CurrentView.xLabelTextEdit()) << sz16  << "time [seconds]" << PlotStream::EndP();
-  PlotStream(I1CurrentView.yLabelTextEdit())  << sz16  << "I [Amperes]"   << PlotStream::EndP();
-  PlotStream(I2CurrentView.titleTextEdit())  << sz16  << "Current 2" << PlotStream::EndP();
-  PlotStream(I2CurrentView.xLabelTextEdit()) << sz16  << "time [seconds]" << PlotStream::EndP();
-  PlotStream(I2CurrentView.yLabelTextEdit())  << sz16  << "I [Amperes]"   << PlotStream::EndP();
-
   // Interact:
   window.show();
   return application.exec();
+
+}
+
+int main(int argc, char* argv[]) {
+
+  // Create the circuit:
+  Circuit model=createCircuit();
+
+  pid_t pid=fork();
+
+  if (pid!=0) {
+    // Display the circuit:
+    return displayCircuit(model);
+  }
+  // Simulate the circuit:
+  CircuitSimulator simulator(model);
+
+  
+  
+  // Collect results (blocking):
+  return displayResults(simulator);
+
+  
 }

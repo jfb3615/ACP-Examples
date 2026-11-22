@@ -6,9 +6,6 @@
 #include <memory>
 #include <vector>
 
-namespace circuit {
-
-
   class CircuitIntegrator::CircuitFunction : public Genfun::AbsFunction {
     
     FUNCTION_OBJECT_DEF(CircuitFunction)
@@ -128,5 +125,5 @@ namespace circuit {
     return _fcn[i];
   }
 
-}
+
 
