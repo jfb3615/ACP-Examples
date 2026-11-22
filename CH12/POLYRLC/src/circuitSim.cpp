@@ -18,6 +18,7 @@
 #include <QatPlotting/PlotFunction1D.h>
 #include <iostream>
 #include "CircuitViewer.h"
+#include <sys/wait.h>
 
 //
 // Test program to lay out and view a simple diagram.
@@ -148,13 +149,17 @@ int main(int argc, char* argv[]) {
     // Display the circuit:
     return displayCircuit(model);
   }
-  // Simulate the circuit:
-  CircuitSimulator simulator(model);
-
-  
-  
-  // Collect results (blocking):
-  return displayResults(simulator);
-
+  else {
+    // Simulate the circuit:
+    CircuitSimulator simulator(model);
+    
+    // Collect results (blocking):
+    int status0 = displayResults(simulator);
+    int status1;
+    wait(&status1);
+    return 10*status0+status1;
+    
+     
+  }
   
 }

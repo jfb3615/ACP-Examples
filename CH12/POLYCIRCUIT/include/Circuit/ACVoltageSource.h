@@ -1,14 +1,15 @@
 #pragma once
 
 #include "Circuit/CircuitElement.h"
-
+#include "QatGenericFunctions/Variable.h"
+#include "QatGenericFunctions/Sin.h"
 #include <string>
 
 class ACVoltageSource final : public CircuitElement {
 public:
 
   //Constructor:
-  ACVoltageSource(const std::string & name, double peakVoltageVolts,double frequencyHertz, double phaseRadians = 0.0);
+  ACVoltageSource(const std::string & name, double peakVoltageVolts=1.0,double frequencyHertz=1.0, double phaseRadians = 0.0);
 
   // Get amplitude:
   double peakVoltageVolts() const ;
@@ -29,11 +30,10 @@ public:
   
 private:
 
-  double peakVoltageVolts_;
-  double frequencyHertz_;
-  double phaseRadians_;
-  std::unique_ptr<const Genfun::AbsFunction>  function_;
-  double voltageAt(double timeSeconds) const ;
+  double peakVoltageVolts_{1.0};
+  double frequencyHertz_{1.0};
+  double phaseRadians_{0.0};
+  std::unique_ptr<Genfun::AbsFunction> F_;
 
 };
 

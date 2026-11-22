@@ -6,67 +6,14 @@
 #include <utility>
 #include <numbers>
 
-namespace {
-  
-  class SourceWaveformFunction final : public Genfun::AbsFunction {
-  public:
-    using Genfun::AbsFunction::operator();
-    
-    SourceWaveformFunction(double amplitude, double frequency, double phase)
-      : amplitude_(amplitude), frequency_(frequency), phase_(phase) {}
-    
-    double operator()(double time) const override {
-      return waveformAt(time, amplitude_, frequency_, phase_);
-    }
-    
-    double operator()(const Genfun::Argument& argument) const override {
-      if (argument.size() != 1) {
-	throw std::invalid_argument("AC source waveform expects one time argument");
-      }
-      return (*this)(argument.front());
-    }
-    
-    unsigned int dimensionality() const override {
-      return 1;
-    }
-    
-    SourceWaveformFunction* clone() const override {
-      return new SourceWaveformFunction(*this);
-    }
-    static double waveformAt(double timeSeconds, double peakVoltageVolts,double frequencyHertz, double phaseRadians) ;
-    
-  private:
-    double amplitude_;
-    double frequency_;
-    double phase_;
-  };
-  
-  double SourceWaveformFunction::waveformAt(double timeSeconds, double peakVoltageVolts,
-					    double frequencyHertz, double phaseRadians)  {
-    
-    return peakVoltageVolts * std::sin(2.0 * std::numbers::pi * frequencyHertz * timeSeconds +
-				       phaseRadians);
-  }
-  
-  
-} // namespace
-
 ACVoltageSource::ACVoltageSource(const std::string & name, double peakVoltageVolts,
 				 double frequencyHertz, double phaseRadians)
   : CircuitElement(name, 2),
     peakVoltageVolts_(peakVoltageVolts),
     frequencyHertz_(frequencyHertz),
     phaseRadians_(phaseRadians),
-    function_(std::make_unique<const SourceWaveformFunction>(peakVoltageVolts,frequencyHertz, phaseRadians)){
-  if (!std::isfinite(peakVoltageVolts_) || peakVoltageVolts_ < 0.0) {
-    throw std::invalid_argument("AC source peak voltage must be finite and non-negative");
-  }
-  if (!std::isfinite(frequencyHertz_) || frequencyHertz_ <= 0.0) {
-    throw std::invalid_argument("AC source frequency must be finite and positive");
-  }
-  if (!std::isfinite(phaseRadians_)) {
-    throw std::invalid_argument("AC source phase must be finite");
-  }
+    F_{(peakVoltageVolts_*Genfun::Sin()(2.0*std::numbers::pi*frequencyHertz_*Genfun::Variable()-phaseRadians_)).clone()}
+{
 }
 
 double ACVoltageSource::peakVoltageVolts() const  {
@@ -81,13 +28,10 @@ double ACVoltageSource::phaseRadians() const  {
   return phaseRadians_;
 }
 
-double ACVoltageSource::voltageAt(double timeSeconds) const  {
-  return SourceWaveformFunction::waveformAt(timeSeconds, peakVoltageVolts_, frequencyHertz_, phaseRadians_);
-}
 
 // voltage for an ideal voltage source is independent of current:
 const Genfun::AbsFunction *ACVoltageSource::voltageVsTime() const {
-  return function_.get();
+  return F_.get();
 }
 
 
