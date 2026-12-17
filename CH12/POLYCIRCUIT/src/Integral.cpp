@@ -10,8 +10,8 @@ namespace Genfun {
     F{(*m_original.get())(T)},
     m_start{startFrom}
   {
-    integrator.addDiffEquation(&F,"ToIntegrate", m_start);
-    integrator.addDiffEquation(&G,"TimeTicker",  0.0);
+    integrator.addDiffEquation(&F,"ToIntegrate", 0.0);
+    integrator.addDiffEquation(&G,"TimeTicker",  m_start);
   }
   
   // Destructor:

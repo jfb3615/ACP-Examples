@@ -33,7 +33,7 @@ public:
   const Genfun::AbsFunction * currentInto( const CircuitElement *, size_t terminal=0) const;
 
   // For a given element in the circuit, obtain the voltage between terminals (0 and 1 by default).
-  const Genfun::AbsFunction * voltageAt ( const CircuitNode * node) const;
+  const Genfun::AbsFunction * voltageAt ( const Pin * pin) const;
 
   const size_t getNumCurrents() const;
   const Genfun::AbsFunction *getCurrent(size_t i) const;

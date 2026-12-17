@@ -15,25 +15,25 @@ std::size_t CircuitElement::terminalCount() const  {
   return terminals_.size();
 }
 
-CircuitNode* CircuitElement::terminal(std::size_t index) {
+Pin* CircuitElement::terminal(std::size_t index) {
   if (index >= terminals_.size()) {
     throw std::out_of_range("Circuit element terminal index is out of range");
   }
   return terminals_[index];
 }
 
-const CircuitNode* CircuitElement::terminal(std::size_t index) const {
+const Pin* CircuitElement::terminal(std::size_t index) const {
   if (index >= terminals_.size()) {
     throw std::out_of_range("Circuit element terminal index is out of range");
   }
   return terminals_[index];
 }
 
-void CircuitElement::connectTerminal(std::size_t index, CircuitNode& node) {
+void CircuitElement::connectTerminal(std::size_t index, Pin& pin) {
   if (index >= terminals_.size()) {
     throw std::out_of_range("Circuit element terminal index is out of range");
   }
-  terminals_[index] = &node;
+  terminals_[index] = &pin;
 }
 
 void CircuitElement::disconnectTerminal(std::size_t index) {

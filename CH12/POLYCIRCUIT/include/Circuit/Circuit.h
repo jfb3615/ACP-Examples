@@ -1,7 +1,7 @@
 #pragma once
 
 #include "Circuit/CircuitElement.h"
-#include "Circuit/CircuitNode.h"
+#include "Circuit/Pin.h"
 
 #include <memory>
 #include <vector>
@@ -17,22 +17,23 @@ public:
   Circuit(Circuit&&)  = default;
   Circuit& operator=(Circuit&&)  = default;
   
-  // Add connection node to the circuit
-  CircuitNode& addNode(Point position = {});
+  // Add connection pin to the circuit
+  Pin& addPin(Point position = {});
   
   // Add an element to the circuit. Circuit owns element. 
   CircuitElement& addElement(std::unique_ptr<CircuitElement> element);
   
-  // Access to nodes:
-  const std::vector<std::unique_ptr<CircuitNode>>& nodes() const ;
+  // Access to pins:
+  const std::vector<std::unique_ptr<Pin>>& pins() const ;
   
-  // Access to nodes:
+  // Access to pins:
   const std::vector<std::unique_ptr<CircuitElement>>& elements() const ;
+
   
 private:
-  std::vector<std::unique_ptr<CircuitNode>> nodes_;
+  std::vector<std::unique_ptr<Pin>> pins_;
   std::vector<std::unique_ptr<CircuitElement>> elements_;
-  CircuitNode::Id nextNodeId_{};
+  Pin::Id nextPinId_{};
 };
 
 // Utilities:

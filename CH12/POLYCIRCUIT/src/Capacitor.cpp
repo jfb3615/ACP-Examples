@@ -23,8 +23,8 @@ std::unique_ptr<const Genfun::AbsFunction> Capacitor::currentFromVoltage(Genfun:
   return std::unique_ptr<const Genfun::AbsFunction> ((voltage.prime()*capacitanceFarads_).clone());
 }
 
-std::unique_ptr<const Genfun::AbsFunction> Capacitor::voltageFromCurrent(Genfun::GENFUNCTION current, double initialVoltage) const {
-  return std::make_unique<const Genfun::Integral>(current/capacitanceFarads_,initialVoltage);
+std::unique_ptr<const Genfun::AbsFunction> Capacitor::voltageFromCurrent(Genfun::GENFUNCTION current, double x0) const {
+  return std::make_unique<const Genfun::Integral>(current/capacitanceFarads_,x0);
 }
 
 const std::vector<std::pair<double,double>> &  Capacitor::symbol() const {

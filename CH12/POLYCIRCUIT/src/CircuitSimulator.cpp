@@ -14,7 +14,7 @@ class CircuitSimulator::Clockwork {
 public:
   
   std::map<const CircuitElement *, std::unique_ptr<Genfun::AbsFunction>>  currentMap;
-  std::map<const CircuitNode    *, std::unique_ptr<Genfun::AbsFunction>>  voltageMap;
+  std::map<const Pin    *, std::unique_ptr<Genfun::AbsFunction>>  voltageMap;
   std::unique_ptr<CircuitIntegrator>                                      integrator;
 };
 
@@ -28,7 +28,7 @@ CircuitSimulator::CircuitSimulator(const Circuit& circuit):
   for (const auto & e : circuit.elements()) {
     cw_->currentMap[e.get()]=std::make_unique<Genfun::FixedConstant>(0.75);
   }
-  for (const auto & n : circuit.nodes()) {
+  for (const auto & n : circuit.pins()) {
     cw_->voltageMap[n.get()]=std::make_unique<Genfun::FixedConstant>(0.75);
   }
   
@@ -53,21 +53,21 @@ const Genfun::AbsFunction * CircuitSimulator::currentInto( const CircuitElement 
 }
 
 // For a given element in the circuit, obtain the voltage between terminals (0 and 1 by default).
-const Genfun::AbsFunction * CircuitSimulator::voltageAt ( const CircuitNode *node) const{
-  auto f=cw_->voltageMap.find(node);
+const Genfun::AbsFunction * CircuitSimulator::voltageAt ( const Pin *pin) const{
+  auto f=cw_->voltageMap.find(pin);
   if (f!=cw_->voltageMap.end()) {
     return f->second.get();
   }
   else {
-    throw std::runtime_error("ERROR: Node is not found in the circuit");
+    throw std::runtime_error("ERROR: Pin is not found in the circuit");
   }
 }
 const size_t CircuitSimulator::getNumCurrents() const {
-  return cw_->integrator->getNumIndependentCurrents()/3;
+  return cw_->integrator->getNumIndependentCurrents()/2;
 }
 
 const Genfun::AbsFunction *CircuitSimulator::getCurrent(size_t i) const {
-  return cw_->integrator->getIndependentCurrent(3*i);
+  return cw_->integrator->getIndependentCurrent(2*i);
 }
 
 

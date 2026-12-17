@@ -1,0 +1,7 @@
+#include "CircuitStepper.h"
+inline CircuitIntegrator::CircuitData::Data & CircuitIntegrator::CircuitData::operator[] (int iStep) {
+
+  if (iStep>=_fx.size()) _stepper->step(this, iStep);
+  if(iStep>=_fx.size()) throw std::runtime_error("Defect in CircuitStepper ");
+  return _fx[iStep];
+}

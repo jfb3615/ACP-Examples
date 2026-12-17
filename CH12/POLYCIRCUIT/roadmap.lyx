@@ -1,0 +1,281 @@
+#LyX 2.5 created this file. For more info see https://www.lyx.org/
+\lyxformat 643
+\begin_document
+\begin_header
+\save_transient_properties true
+\origin unavailable
+\textclass article
+\use_default_options true
+\maintain_unincluded_children no
+\language american
+\language_package default
+\inputencoding utf8
+\fontencoding auto
+\font_roman "default" "default"
+\font_sans "default" "default"
+\font_typewriter "default" "default"
+\font_math "auto" "auto"
+\font_default_family default
+\use_non_tex_fonts false
+\font_sc false
+\font_roman_osf false
+\font_sans_osf false
+\font_typewriter_osf false
+\font_sf_scale 100 100
+\font_tt_scale 100 100
+\use_microtype false
+\use_dash_ligatures true
+\graphics default
+\default_output_format default
+\output_sync 0
+\bibtex_command default
+\index_command default
+\float_placement class
+\float_alignment class
+\paperfontsize default
+\use_hyperref false
+\papersize default
+\use_geometry false
+\use_package amsmath 1
+\use_package amssymb 1
+\use_package cancel 1
+\use_package esint 1
+\use_package mathdots 1
+\use_package mathtools 1
+\use_package mhchem 1
+\use_package stackrel 1
+\use_package stmaryrd 1
+\use_package undertilde 1
+\cite_engine basic
+\cite_engine_type default
+\use_bibtopic false
+\use_indices false
+\paperorientation portrait
+\suppress_date false
+\justification default
+\crossref_package refstyle
+\use_formatted_ref 0
+\use_minted 0
+\use_lineno 0
+\backgroundcolor none
+\fontcolor none
+\notefontcolor lightgray
+\boxbgcolor red
+\table_border_color default
+\table_odd_row_color default
+\table_even_row_color default
+\table_alt_row_colors_start 1
+\index Index
+\shortcut idx
+\color #008000
+\end_index
+\secnumdepth 3
+\tocdepth 3
+\paragraph_separation indent
+\paragraph_indentation default
+\is_math_indent 0
+\math_numbering_side default
+\quotes_style english
+\dynamic_quotes 0
+\papercolumns 1
+\papersides 1
+\paperpagestyle default
+\tablestyle default
+\tracking_changes false
+\output_changes false
+\change_bars false
+\postpone_fragile_content true
+\html_math_output 0
+\html_css_as_file 0
+\html_be_strict false
+\docbook_table_output 0
+\docbook_mathml_prefix 1
+\docbook_mathml_version 0
+\end_header
+
+\begin_body
+
+\begin_layout Standard
+We consider a circuit with 
+\begin_inset Formula $N$
+\end_inset
+
+ loops and 
+\begin_inset Formula $M$
+\end_inset
+
+ circuit elements.
+ The sum of voltages around any loop 
+\begin_inset Formula $i$
+\end_inset
+
+ 
+\begin_inset Formula $1..N$
+\end_inset
+
+ is equal to the impressed voltage of the loop :
+\begin_inset Formula 
+\begin{eqnarray*}
+\sum_{k}V_{ik}\left(t\right) & =\sum_{k} & \mathcal{E}_{ik}\left(t\right)
+\end{eqnarray*}
+
+\end_inset
+
+Each loop contributes an indendent current 
+\begin_inset Formula $I_{j}$
+\end_inset
+
+ 
+\begin_inset Formula $1..N$
+\end_inset
+
+ so that 
+\begin_inset Formula 
+\begin{eqnarray*}
+V_{ik}\left(t\right) & = & V_{ik}\left(\sum I_{j}\left(t\right)\right)
+\end{eqnarray*}
+
+\end_inset
+
+So 
+\begin_inset Formula 
+\begin{eqnarray*}
+\sum_{k}V_{ik}\left(\sum I_{j}\left(t\right)\right) & =\sum_{k} & \mathcal{E}_{ik}\left(t\right)
+\end{eqnarray*}
+
+\end_inset
+
+ At each step and for each current,
+ we keep track of the currents 
+\begin_inset Formula $I_{j}$
+\end_inset
+
+ as well as their first and second derivatives:
+ 
+\begin_inset Formula 
+\begin{eqnarray*}
+I_{j} & = & I_{j}+J_{j}\left(t-t_{0}\right)+K_{j}\left(t-t_{0}\right)^{2}
+\end{eqnarray*}
+
+\end_inset
+
+ where 
+\begin_inset Formula $J_{j}=\dot{I}_{j}$
+\end_inset
+
+ and 
+\begin_inset Formula $K_{j}=\dot{J}_{j}=\ddot{I}_{j}$
+\end_inset
+
+.
+ This gives us 
+\begin_inset Formula 
+\begin{eqnarray*}
+\sum_{k}V_{ik}\left(\sum_{j}\left(I_{j}+J_{j}\left(t-t_{0}\right)+K_{j}\left(t-t_{0}\right)^{2}\right)\right) & = & -\sum_{k}\mathcal{E}_{ik}\left(t\right)
+\end{eqnarray*}
+
+\end_inset
+
+There are now 
+\begin_inset Formula $3N$
+\end_inset
+
+quantities to keep track of.
+ One of them comes from evaluation the expression at time 
+\begin_inset Formula $t=0:$
+\end_inset
+
+
+\begin_inset Formula 
+\begin{eqnarray*}
+\left[\sum_{k}V_{ik}\left(\sum_{j}\left(I_{j}+J_{j}\left(t-t_{0}\right)+K_{j}\left(t-t_{0}\right)^{2}\right)\right)\right]_{t=t_{0}} & = & -\left[\sum_{k}\mathcal{E}_{ik}\left(t\right)\right]_{t=t_{0}}
+\end{eqnarray*}
+
+\end_inset
+
+ Another from 
+\begin_inset Formula 
+\begin{eqnarray*}
+\left[\sum_{k}V^{\prime}_{ik}\left(\sum_{j}\left(I_{j}+J_{j}\left(t-t_{0}\right)+K_{j}\left(t-t_{0}\right)^{2}\right)\right)\right]_{t=t_{0}} & = & -\left[\sum_{k}\mathcal{E}^{\prime}_{ik}\left(t\right)\right]_{t=t_{0}}
+\end{eqnarray*}
+
+\end_inset
+
+Another from 
+\begin_inset Formula 
+\begin{eqnarray*}
+\left[\sum_{k}V^{\prime\prime}_{ik}\left(\sum_{j}\left(I_{j}+J_{j}\left(t-t_{0}\right)+K_{j}\left(t-t_{0}\right)^{2}\right)\right)\right]_{t=t_{0}} & = & -\left[\sum_{k}\mathcal{E}^{\prime\prime}_{ik}\left(t\right)\right]_{t=t_{0}}
+\end{eqnarray*}
+
+\end_inset
+
+This can be viewed in a rather abstract way.
+ 
+\begin_inset Formula 
+\begin{eqnarray*}
+F_{r}\left(X_{s}\right) & = & G_{r}
+\end{eqnarray*}
+
+\end_inset
+
+where 
+\begin_inset Formula 
+\begin{eqnarray*}
+X_{s} & = & \begin{cases}
+I_{j} & n=0\\
+J_{j} & n=1\\
+K_{j} & n=2
+\end{cases}\qquad;s=3j+n
+\end{eqnarray*}
+
+\end_inset
+
+ and 
+\begin_inset Formula 
+\begin{eqnarray*}
+F_{r}\left(X_{s}\right) & = & \left[\left[\sum_{k}V^{n}_{ik}\left(\sum_{s}\left(X_{s}\left(t-t_{0}\right)^{n}\right)\right)\right]\right]_{t=t_{0}}
+\end{eqnarray*}
+
+\end_inset
+
+
+\begin_inset Formula 
+\begin{eqnarray*}
+r & = & 3i+n
+\end{eqnarray*}
+
+\end_inset
+
+The functions can be differentiated and summed and they can live in an array.
+ Then,
+ the equation can be solved with Netwton's method and convergence should be quick:
+ 
+\begin_inset Formula 
+\begin{eqnarray*}
+F_{r}\left(X_{s}\right) & \approx & F_{r}\left(X_{s,0}\right)+\left.\frac{\partial F_{r}}{\partial X_{s}}\right|_{X_{s,0}}X_{s}\\
+ & \approx & F_{r}\left(X_{s,0}\right)+M_{rs}X_{s}
+\end{eqnarray*}
+
+\end_inset
+
+And therefore 
+\begin_inset Formula 
+\begin{eqnarray*}
+F_{r}\left(X_{s,0}\right)+M_{rs}X_{s} & = & -G_{r}
+\end{eqnarray*}
+
+\end_inset
+
+
+\begin_inset Formula 
+\begin{eqnarray*}
+\overrightarrow{X} & \rightarrow & \overrightarrow{X}_{0}-\mathbf{M}^{-1}\left(\overrightarrow{F}+\overrightarrow{G}\right)
+\end{eqnarray*}
+
+\end_inset
+
+
+\end_layout
+
+\end_body
+\end_document

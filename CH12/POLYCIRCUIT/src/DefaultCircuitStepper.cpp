@@ -40,7 +40,7 @@ DefaultCircuitStepper::DefaultCircuitStepper(const Circuit & circuit):
       }
     }
   }
-  GF.resize(3*N);
+  GF.resize(2*N);
   
   
   {
@@ -53,13 +53,12 @@ DefaultCircuitStepper::DefaultCircuitStepper(const Circuit & circuit):
 	  const Genfun::AbsFunction *vVsT=e->voltageVsTime();
 	  if (vVsT) {
 	    int sign=A(i,k);
-	    GF[c].accumulate(*vVsT*sign);
+	    GF[c].accumulate((*vVsT)*sign);
 	    GF[c+1].accumulate(vVsT->prime()*sign);
-	    GF[c+2].accumulate(vVsT->prime().prime()*sign);
 	  }
 	}
       }
-      c+=3;
+      c+=2;
     }
   }
   VF=Eigen::Array<DirectedElement,Eigen::Dynamic,Eigen::Dynamic>(N,M);
@@ -84,127 +83,108 @@ DefaultCircuitStepper::DefaultCircuitStepper(const Circuit & circuit):
 DefaultCircuitStepper::~DefaultCircuitStepper() {
 }
 
-void DefaultCircuitStepper::step (const std::shared_ptr<CircuitIntegrator::CircuitData>  & data, 
-				  const CircuitIntegrator::CircuitData::Data             & sdata, 
-				  CircuitIntegrator::CircuitData::Data                   & ddata, 
-				  double timeLimit) const {
+void DefaultCircuitStepper::step (CircuitIntegrator::CircuitData *data, size_t pos) const {
   
-  
-  const double stepsize=0.01;
-  const double h = timeLimit==0 ? stepsize : timeLimit - sdata.time;
-  double time= sdata.time+h;
-  
+  const double time= pos*stepsize;
+
+
   // Compute the vector of impressed voltages (first derivatives, second derivatives)
-  Eigen::VectorXd G=Eigen::VectorXd::Zero(3*N);
-  Eigen::VectorXd X0={sdata.variable};
-  size_t c{0};
-  
-  for (int i=0;i<N;i++) {
-    X0[c+1]+=X0[i+2]*h;
-    X0[c  ]+=X0[c+1]*h;
-    c+=3;
+  Eigen::VectorXd G=Eigen::VectorXd::Zero(2*N);
+  Eigen::VectorXd X0={data->_fx. back().variable},X00{X0};
+  const double & h=stepsize;
+  const double time0=time-h;
+  {
+    size_t c{0};
+    for (int i=0;i<N;i++) {
+      X0[c+1]+=1.0*h;
+      X0[c]=X0[c]*h;
+      c+=2;
+    }
   }
+  for (int attempts=0;attempts<4;attempts++) {
   
-  for (int attempts=0;attempts<3;attempts++) {
-    
-    
 #pragma omp parallel for
-    for (int i=0;i<sdata.variable.size();i++) {
-      G(i)=GF[i](time);
+    for (int i=0;i<2*N;i++) {
+      G(i)=GF[i](time) - GF[i](time-h);
     }
     
     
-    Eigen::VectorXd F0=doStep(X0, G, time);
-    Eigen::MatrixXd Jacobian=Eigen::MatrixXd::Zero(3*N,3*N);
+    Eigen::VectorXd F0=doStep(X00,X0, G, time0, time);
+    Eigen::MatrixXd Jacobian=Eigen::MatrixXd::Zero(2*N,2*N);
+
 #pragma omp parallel for
     for (int i=0;i<X0.size();i++) {
       {
-	Eigen::VectorXd XPlus{X0},XMinus{X0};
+	Eigen::VectorXd XPlus{X00},XMinus{X00};
 	XPlus(i) +=1.0E-8;	
 	XMinus(i)-=1.0E-8;
-	Eigen::Vector XUp=doStep(XPlus,  G, time);
-	Eigen::Vector XDn=doStep(XMinus, G, time);
+	Eigen::Vector XUp=doStep(X00, XPlus,  G, time0, time);
+	Eigen::Vector XDn=doStep(X00, XMinus, G,  time0, time);
 	Jacobian.col(i)= (XUp-XDn)/2.0E-8;
       }
     }
     Eigen::VectorXd DeltaX=Jacobian.inverse()*F0;
-    
+ 
     X0-=DeltaX;
-    
-    if (DeltaX.norm()<1.0E-7) {
+    if (!std::isfinite(X0(0))) std::cout << "!" << std::endl;
+
+    if (DeltaX.norm()<1.0E-10) {
       break;
-    } 
+    }
   }
-  for (int i=0;i<3*N;i++) {
-    ddata.variable[i]=X0(i);
-  }
-  //ddata.time=time;
-  ddata.time= timeLimit==0 ? time :  timeLimit;
+  data->_fx.emplace_back(X0,time);
 }
 
-Eigen::VectorXd DefaultCircuitStepper::doStep(const Eigen::VectorXd & X0,
-					      const Eigen::VectorXd & G,
-					      double time,
-					      const std::optional<int>  &) const {
+Eigen::VectorXd DefaultCircuitStepper::doStep(const Eigen::VectorXd & X00, // current at point t0
+					      const Eigen::VectorXd & X0,  // current at point t1=t0+h
+					      const Eigen::VectorXd & G,   // Delta impressed voltage
+					      double time0,
+					      double time) const {
   using namespace Genfun;
-  
+
+  double dt{time-time0};
   Variable T;
-  GENFUNCTION T1=T-time;
-  GENFUNCTION T2=T1*T1;
+  GENFUNCTION Z=   (T-time0)/(time-time0);
+  GENFUNCTION ZBar=(T-time)/(time0-time);
+  GENFUNCTION ZZDT=Z*ZBar*dt;
   
-  // For each element, construct the sum of currents:
+  // For each element, construct the sum of current 
   std::vector<Genfun::Sigma> sumCurrents(M);
 #pragma omp parallel for
   for (int k=0;k<M;k++) {
-    size_t c{0};
     for (int j=0;j<N;j++) {
       int sign = A(j,k);
-      double C0=sign*X0[c];
-      double C1=sign*X0[c+1];
-      double C2=sign*X0[c+2];
-      GENFUNCTION IFromElement=C0+C1*T1+C2*T2;
+      //      GENFUNCTION IFromElement=sign*(X00[j]+(X0[j]-X00[j])*(T-time0)/(time-time0));
+      double dx{X0[j]-X00[j]};
+      double m{dx/dt};
+      GENFUNCTION IFromElement=sign*(ZBar*X00[2*j] +Z*X0[2*j] + ZZDT*((m-X0[2*j+1])*Z + (X00[2*j+1]-m)*ZBar));
       sumCurrents[k].accumulate(IFromElement);
-      c+=3;
     }
   }
   
-  Eigen::VectorXd F=Eigen::VectorXd::Zero(3*N);
+  Eigen::VectorXd F=Eigen::VectorXd::Zero(2*N);
   size_t c{0};
   //#pragma omp parallel for  ... not here though. 
   for (int i=0;i<N;i++) {
-    double VSum{0},VSumPrime{0},VSumPrimePrime{0};
+    double VSum{0}, VSumPrime{0};
     for (int k=0;k<M;k++) {
       if (A(i,k)!=0) {
 	auto [element, sign] =VF(i,k);
 	if (element) {
-	  auto vFromI=element->voltageFromCurrent(sumCurrents[k]);
+	  auto vFromI=element->voltageFromCurrent(sumCurrents[k],time0);
+	  
 	  if (vFromI) {
-	    VSum           +=sign*((*vFromI)(time));
-	    VSumPrime      +=sign*((vFromI->prime())(time));
-	    VSumPrimePrime +=sign*((vFromI->prime().prime())(time));
+	    VSum           +=sign*((*vFromI)(time)-(*vFromI)(time0));
+	    VSumPrime      +=sign*(vFromI->prime()(time)-vFromI->prime()(time0));
 	  }
 	}
       }
     }
+
     F(c)=VSum;
     F(c+1)=VSumPrime;
-    F(c+2)=VSumPrimePrime;
-    c+=3;
+    c+=2;
   }
   return F+G;
 }
 
-// Here is frequently used ordering..:  
-// Path 0 Current 0 Deriv 0
-// Path 0 Current 0 Deriv 1
-// Path 0 Current 0 Deriv 2
-// Path 0 Current 1 Deriv 0
-// Path 0 Current 1 Deriv 1
-// Path 0 Current 1 Deriv 2
-// Path 1 Current 0 Deriv 0
-// Path 1 Current 0 Deriv 1
-// Path 1 Current 0 Deriv 2
-// Path 1 Current 1 Deriv 0
-// Path 1 Current 1 Deriv 1
-// Path 1 Current 1 Deriv 2
-///...

@@ -5,6 +5,7 @@
 #include <memory>
 #include <set>
 
+class CircuitStepper;
 class CircuitIntegrator {
   
 public:
@@ -12,7 +13,6 @@ public:
   // Some helper classes:
   class CircuitFunction;
   class CircuitData;
-  class CircuitStepper;
   
   // Constructor
   CircuitIntegrator(const Circuit & circuit);
@@ -47,12 +47,11 @@ private:
   std::vector<const CircuitIntegrator::CircuitFunction *>          _fcn;
   
   // Here is the stepper;
-  std::shared_ptr<CircuitIntegrator::CircuitStepper>               _stepper;
+  std::shared_ptr<CircuitStepper>                                  _stepper;
   
 };
 
 class CircuitIntegrator::CircuitData  {
-  
   
 public:
   
@@ -60,31 +59,21 @@ public:
   struct Data{
     
     Eigen::VectorXd         variable;                 // Solution
-    
-    double time;                                       // time
+    double time;                                      // time
     
     Data(int size): variable(size), time(0) {} 
+    Data(const Eigen::VectorXd & v, double t):variable{v},time{t} {;}
     bool operator <  (const Data & right) const { return time < right.time; }
     bool operator == (const Data & right) const { return time==right.time; } 
   };
   
+  Data & operator[] (int iStep);
   
   Eigen::VectorXd                                           _startingValues{};
-  std::set<Data >                                           _fx{};
-  std::unique_ptr<const CircuitIntegrator::CircuitStepper>  _stepper{};
-  
+  std::vector<Data >                                        _fx{};
+  std::unique_ptr<CircuitStepper>                          _stepper{};
+
 private:
   
 };
-
-// An abstract base class for steppers:
-class CircuitIntegrator::CircuitStepper {
-public:
-  
-  virtual ~CircuitStepper()=default;
-  virtual void step (const std::shared_ptr<CircuitIntegrator::CircuitData>  & data, 
-		     const CircuitIntegrator::CircuitData::Data             & sdata, 
-		     CircuitIntegrator::CircuitData::Data                   & ddata, 
-		     double timeLimit=0) const =0;
-};
-
+#include "CircuitIntegrator.icc"

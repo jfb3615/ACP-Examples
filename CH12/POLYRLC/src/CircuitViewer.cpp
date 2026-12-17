@@ -23,7 +23,7 @@
 #include <numbers>
 
 constexpr qreal symbolHalfLength = 25.0;
-constexpr qreal nodeRadius = 4.0;
+constexpr qreal pinRadius = 4.0;
 
 class CircuitSymbolItem final : public QGraphicsItem {
 public:
@@ -114,30 +114,30 @@ void populateScene(const Circuit& circuit, QGraphicsScene& scene,
 		   std::vector<CircuitSymbolItem *> & symbolVector) {
   
   scene.clear();
-  std::unordered_map<CircuitNode::Id, QPointF> nodePositions;
-  nodePositions.reserve(circuit.nodes().size());
+  std::unordered_map<Pin::Id, QPointF> pinPositions;
+  pinPositions.reserve(circuit.pins().size());
   std::size_t capacitorIndex = 0;
   std::size_t inductorIndex = 0;
   
-  for (const auto& node : circuit.nodes()) {
-    const auto position = toScenePoint(node->position());
-    nodePositions.emplace(node->id(), position);
+  for (const auto& pin : circuit.pins()) {
+    const auto position = toScenePoint(pin->position());
+    pinPositions.emplace(pin->id(), position);
   }
   
   for (const auto& element : circuit.elements()) {
     if (element->terminalCount() != 2 || !element->terminal(0) ||
 	!element->terminal(1)) {
       throw std::invalid_argument(
-				  "The circuit viewer requires each element to connect to two nodes");
+				  "The circuit viewer requires each element to connect to two pins");
     }
     
     QString label = QString::fromStdString(element->name());
     
-    const auto first = nodePositions.find(element->terminal(0)->id());
-    const auto second = nodePositions.find(element->terminal(1)->id());
-    if (first == nodePositions.end() || second == nodePositions.end()) {
+    const auto first = pinPositions.find(element->terminal(0)->id());
+    const auto second = pinPositions.find(element->terminal(1)->id());
+    if (first == pinPositions.end() || second == pinPositions.end()) {
       throw std::invalid_argument(
-				  "An element terminal references a node that is not in the circuit");
+				  "An element terminal references a pin that is not in the circuit");
     }
     
     const QPointF delta = second->second - first->second;
@@ -169,11 +169,11 @@ void populateScene(const Circuit& circuit, QGraphicsScene& scene,
   }
   
   
-  // Put black dots for circuit nodes:
-  for (const auto& node : circuit.nodes()) {
-    const QPointF position = nodePositions.at(node->id());
-    auto* dot = scene.addEllipse( QRectF(position.x() - nodeRadius, position.y() - nodeRadius,
-					 nodeRadius * 2.0, nodeRadius * 2.0),
+  // Put black dots for circuit pins:
+  for (const auto& pin : circuit.pins()) {
+    const QPointF position = pinPositions.at(pin->id());
+    auto* dot = scene.addEllipse( QRectF(position.x() - pinRadius, position.y() - pinRadius,
+					 pinRadius * 2.0, pinRadius * 2.0),
 				  QPen(Qt::black, 1.0), QBrush(Qt::black));
     dot->setZValue(2.0);
   }

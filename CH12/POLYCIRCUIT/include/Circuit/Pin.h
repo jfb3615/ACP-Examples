@@ -8,11 +8,11 @@ struct Point {
     double y{};
 };
 
-class CircuitNode {
+class Pin {
 public:
     using Id = std::uint64_t;
 
-    CircuitNode(Id id, Point position = {});
+    Pin(Id id, Point position = {});
 
     Id id() const ;
     Point position() const ;

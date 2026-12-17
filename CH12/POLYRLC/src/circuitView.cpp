@@ -17,15 +17,15 @@ int main(int argc, char* argv[]) {
   // Model:
   Circuit model;
 
-  // Nodes:
-  CircuitNode & nodeA = model.addNode({0.0,     0.0});
-  CircuitNode & nodeB = model.addNode({200.0,   0.0});
-  CircuitNode & nodeC = model.addNode({400.0,   0.0});
-  CircuitNode & nodeD = model.addNode({600.0,   0.0});
-  CircuitNode & nodeE = model.addNode({0.0,     300.0});
-  CircuitNode & nodeF = model.addNode({200.0,   300.0});
-  CircuitNode & nodeG = model.addNode({400.0,   300.0});
-  CircuitNode & nodeH = model.addNode({600.0,   300.0});
+  // Pins:
+  Pin & pinA = model.addPin({0.0,     0.0});
+  Pin & pinB = model.addPin({200.0,   0.0});
+  Pin & pinC = model.addPin({400.0,   0.0});
+  Pin & pinD = model.addPin({600.0,   0.0});
+  Pin & pinE = model.addPin({0.0,     300.0});
+  Pin & pinF = model.addPin({200.0,   300.0});
+  Pin & pinG = model.addPin({400.0,   300.0});
+  Pin & pinH = model.addPin({600.0,   300.0});
 
   // Elements:
   CircuitElement & source1    = model.addElement(std::make_unique<ACVoltageSource>("V1", 10.0, 50.0));
@@ -41,19 +41,19 @@ int main(int argc, char* argv[]) {
   CircuitElement & wire4 = model.addElement(std::make_unique<Wire>("W4"));
   CircuitElement & wire5 = model.addElement(std::make_unique<Wire>("W5"));
 
-  // Connections: wires to nodes:
-  wire1.connectTerminal(0,nodeB); wire1.connectTerminal(1,nodeC);
-  wire2.connectTerminal(0,nodeC); wire2.connectTerminal(1,nodeD);
-  wire3.connectTerminal(0,nodeE); wire3.connectTerminal(1,nodeF);
-  wire4.connectTerminal(0,nodeF); wire4.connectTerminal(1,nodeG);
-  wire5.connectTerminal(0,nodeG); wire5.connectTerminal(1,nodeH);
+  // Connections: wires to pins:
+  wire1.connectTerminal(0,pinB); wire1.connectTerminal(1,pinC);
+  wire2.connectTerminal(0,pinC); wire2.connectTerminal(1,pinD);
+  wire3.connectTerminal(0,pinE); wire3.connectTerminal(1,pinF);
+  wire4.connectTerminal(0,pinF); wire4.connectTerminal(1,pinG);
+  wire5.connectTerminal(0,pinG); wire5.connectTerminal(1,pinH);
 
-  // Connections::elements to nodes:
-  source1.connectTerminal(0, nodeE);  source1.connectTerminal(1, nodeA);
-  resistor1.connectTerminal(0, nodeA); resistor1.connectTerminal(1, nodeB);
-  resistor2.connectTerminal(0, nodeD); resistor2.connectTerminal(1, nodeH);
-  capacitor1.connectTerminal(0, nodeB); capacitor1.connectTerminal(1, nodeF);
-  inductor1.connectTerminal(0, nodeC); inductor1.connectTerminal(1, nodeG);
+  // Connections::elements to pins:
+  source1.connectTerminal(0, pinE);  source1.connectTerminal(1, pinA);
+  resistor1.connectTerminal(0, pinA); resistor1.connectTerminal(1, pinB);
+  resistor2.connectTerminal(0, pinD); resistor2.connectTerminal(1, pinH);
+  capacitor1.connectTerminal(0, pinB); capacitor1.connectTerminal(1, pinF);
+  inductor1.connectTerminal(0, pinC); inductor1.connectTerminal(1, pinG);
 
   PathMonger monger(model);
   size_t N{monger.getNumPaths()};

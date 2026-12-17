@@ -1,5 +1,5 @@
 cmake_minimum_required(VERSION 3.28)
-set (target currentVsVoltage)
+set (target elementCharacteristics)
 project(${target} LANGUAGES CXX)
 
 set(CMAKE_BUILD_TYPE Release)
@@ -15,10 +15,15 @@ set(CMAKE_MACOSX_RPATH 1)
 set(CMAKE_BUILD_RPATH "${Qat_DIR}/../..")
 
 
-file(GLOB SOURCES CONFIGURE_DEPENDS "${CMAKE_CURRENT_SOURCE_DIR}/src/*.cpp")
+file(GLOB SOURCES CONFIGURE_DEPENDS "${CMAKE_CURRENT_SOURCE_DIR}/src/currentVsVoltage.cpp")
 
-add_executable(${target} ${SOURCES})
-target_link_libraries(${target} PRIVATE Qat::QatPlotWidgets Qat::QatPlotting
+add_executable(currentVsVoltage ${CMAKE_CURRENT_SOURCE_DIR}/src/currentVsVoltage.cpp )
+target_link_libraries(currentVsVoltage PRIVATE Qat::QatPlotWidgets Qat::QatPlotting
+  Qat::QatDataModeling Qat::QatDataAnalysis Qat::QatGenericFunctions
+  Qt6::Widgets Qt6::Core CIRCUIT::Circuit)
+
+add_executable(voltageVsCurrent ${CMAKE_CURRENT_SOURCE_DIR}/src/voltageVsCurrent.cpp )
+target_link_libraries(voltageVsCurrent PRIVATE Qat::QatPlotWidgets Qat::QatPlotting
   Qat::QatDataModeling Qat::QatDataAnalysis Qat::QatGenericFunctions
   Qt6::Widgets Qt6::Core CIRCUIT::Circuit)
 

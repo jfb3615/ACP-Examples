@@ -10,23 +10,22 @@
 class Circuit;
 class PathMonger;
 
-class DefaultCircuitStepper: public CircuitIntegrator::CircuitStepper{
+class DefaultCircuitStepper: public CircuitStepper{
   
 public:
   
   DefaultCircuitStepper(const Circuit & circuit);
   
   virtual ~DefaultCircuitStepper();
-  virtual void step (const std::shared_ptr<CircuitIntegrator::CircuitData>  & data, 
-		     const CircuitIntegrator::CircuitData::Data             & sdata, 
-		     CircuitIntegrator::CircuitData::Data                   & ddata, 
-		     double timeLimit=0) const override final;
+  virtual void step (CircuitIntegrator::CircuitData  * data, size_t iStep) const override final;
+
 private:
   
-  Eigen::VectorXd doStep(const Eigen::VectorXd & inputVariables,
-			 const Eigen::VectorXd & impressedVAndPrimes,
-			 double time,
-			 const std::optional<int> &index=std::optional<int>() ) const;
+  Eigen::VectorXd doStep(const Eigen::VectorXd & inputVariables0,
+			 const Eigen::VectorXd & inputVariables1,
+			 const Eigen::VectorXd & impressedDeltaV,
+			 double time0,
+			 double time ) const;
   
   const Circuit & circuit;
   const PathMonger monger;

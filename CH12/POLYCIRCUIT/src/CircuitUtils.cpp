@@ -13,8 +13,8 @@ std::size_t root(std::vector<std::size_t>& parents, std::size_t index) {
 
 size_t countLoops(const Circuit & model) {
   
-  // agglomerate connected nodes connected to the first node presented. 
-  auto rootNode = [](std::vector<std::size_t>& parents, std::size_t index) {
+  // agglomerate connected pins connected to the first pin presented. 
+  auto rootPin = [](std::vector<std::size_t>& parents, std::size_t index) {
     while (parents[index] != index) {
       parents[index] = parents[parents[index]];
       index = parents[index];
@@ -22,12 +22,12 @@ size_t countLoops(const Circuit & model) {
     return index;
   };
   
-  std::unordered_map<const CircuitNode*, std::size_t> indices;
-  indices.reserve(model.nodes().size());
-  for (std::size_t i = 0; i < model.nodes().size(); ++i) {
-    indices.emplace(model.nodes()[i].get(), i);
+  std::unordered_map<const Pin*, std::size_t> indices;
+  indices.reserve(model.pins().size());
+  for (std::size_t i = 0; i < model.pins().size(); ++i) {
+    indices.emplace(model.pins()[i].get(), i);
   }
-  std::vector<std::size_t> parents(model.nodes().size());
+  std::vector<std::size_t> parents(model.pins().size());
   for (std::size_t i = 0; i < parents.size(); ++i) {
     parents[i] = i;
   }
@@ -35,11 +35,11 @@ size_t countLoops(const Circuit & model) {
   for (const auto& element : model.elements()) {
     if (element->terminalCount() != 2 || !element->terminal(0) ||
 	!element->terminal(1)) {
-      std::cerr << "each component must connect to exactly two nodes" << std::endl;
+      std::cerr << "each component must connect to exactly two pins" << std::endl;
       return 0;
     }
-    std::size_t first = rootNode(parents, indices.at(element->terminal(0)));
-    std::size_t second = rootNode(parents, indices.at(element->terminal(1)));
+    std::size_t first = rootPin(parents, indices.at(element->terminal(0)));
+    std::size_t second = rootPin(parents, indices.at(element->terminal(1)));
     if (first == second) {
       ++independentLoops;
     } else {
@@ -47,7 +47,7 @@ size_t countLoops(const Circuit & model) {
     }
   }
   for (const auto & element: model.elements()) {
-    int rn=rootNode(parents,indices.at(element->terminal(0)));
+    int rn=rootPin(parents,indices.at(element->terminal(0)));
   }
   return independentLoops;
 }

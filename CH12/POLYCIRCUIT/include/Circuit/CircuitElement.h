@@ -1,6 +1,6 @@
 #pragma once
 
-#include "Circuit/CircuitNode.h"
+#include "Circuit/Pin.h"
 
 #include <QatGenericFunctions/AbsFunction.h>
 
@@ -26,13 +26,13 @@ public:
   std::size_t terminalCount() const ;
   
   // Read/write access to the terminal:
-  CircuitNode* terminal(std::size_t index);
+  Pin* terminal(std::size_t index);
   
   // Readonly access to the terminal for const objects
-  const CircuitNode* terminal(std::size_t index) const;
+  const Pin* terminal(std::size_t index) const;
   
   // Make a connection:
-  void connectTerminal(std::size_t index, CircuitNode& node);
+  void connectTerminal(std::size_t index, Pin& pin);
   
   // Brack a connection:
   void disconnectTerminal(std::size_t index);
@@ -72,6 +72,6 @@ private:
   CircuitElement& operator=(const CircuitElement&) = delete;
   
   std::string name_;                      // Name of the element (eg. R1, C2, L3..)
-  std::vector<CircuitNode*> terminals_;   // List of the terminals 
+  std::vector<Pin*> terminals_;   // List of the terminals 
 };
 

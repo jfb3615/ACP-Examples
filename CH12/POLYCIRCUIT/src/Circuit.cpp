@@ -6,14 +6,14 @@
 #include <algorithm>
 
 
-CircuitNode& Circuit::addNode(Point position) {
-    if (nextNodeId_ == std::numeric_limits<CircuitNode::Id>::max()) {
-        throw std::overflow_error("Circuit node ID space is exhausted");
+Pin& Circuit::addPin(Point position) {
+    if (nextPinId_ == std::numeric_limits<Pin::Id>::max()) {
+        throw std::overflow_error("Circuit pin ID space is exhausted");
     }
 
-    auto node = std::make_unique<CircuitNode>(nextNodeId_++, position);
-    CircuitNode& result = *node;
-    nodes_.push_back(std::move(node));
+    auto pin = std::make_unique<Pin>(nextPinId_++, position);
+    Pin& result = *pin;
+    pins_.push_back(std::move(pin));
     return result;
 }
 
@@ -27,12 +27,12 @@ CircuitElement& Circuit::addElement(std::unique_ptr<CircuitElement> element) {
     return result;
 }
 
-const std::vector<std::unique_ptr<CircuitNode>>& Circuit::nodes() const  {
-    return nodes_;
+const std::vector<std::unique_ptr<Pin>>& Circuit::pins() const  {
+    return pins_;
 }
 
 const std::vector<std::unique_ptr<CircuitElement>>& Circuit::elements() const  {
     return elements_;
 }
 
-  
+
