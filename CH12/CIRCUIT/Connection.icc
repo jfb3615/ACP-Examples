@@ -1,0 +1,23 @@
+#include "Connection.h"
+
+template<typename T> 
+Connection<T>::Connection(const T * component, size_t terminal):
+  m_component(component),m_terminal(terminal)
+{
+}
+
+template<typename T> 
+const T * Connection<T>::getComponent() const {
+  return m_component;
+}
+
+template<typename T> 
+size_t Connection<T>::getTerminal() const {
+  return m_terminal;
+}
+
+template<typename T> 
+bool Connection<T>::operator==(const Connection<T> & right) const {
+  return m_component==right.m_component && m_terminal==right.m_terminal;
+}
+

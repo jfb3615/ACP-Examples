@@ -1,0 +1,61 @@
+// Add connection pin to the circuit
+inline void Circuit::addPin(Pin * pin){
+  m_pin.push_back(pin);
+}
+
+// Add an element to the circuit. Circuit owns element. 
+inline void Circuit::addElement(BipolarElement *element) {
+  m_element.push_back(element);
+}
+
+// Add a wire to the circuit:
+inline void Circuit::addWire(Wire * wire) {
+  m_wire.push_back(wire);
+}
+
+
+//
+// Accessors:
+//
+inline size_t Circuit::getNumPins() const { return m_pin.size();}
+inline size_t Circuit::getNumElements() const {return m_element.size();}
+inline size_t Circuit::getNumWires() const {return m_wire.size();}
+inline size_t Circuit::getNumComponents() const {return getNumWires()+getNumElements();}
+inline size_t Circuit::getNumNodes() const {return m_node.size();}
+
+// Readonly access:
+inline const Pin       * Circuit::getPin(size_t iPin)                    const {return m_pin.at(iPin);}
+inline const BipolarElement   * Circuit::getElement(size_t iElement)     const {return m_element.at(iElement);}
+inline const Wire      * Circuit::getWire(size_t iWire)                  const {return m_wire.at(iWire);}
+inline const Node      * Circuit::getNode(size_t iNode)                  const {return m_node.at(iNode).get();}
+inline const Component * Circuit::getComponent(size_t iComponent)        const {
+  if (iComponent<m_element.size()) {
+    return m_element.at(iComponent);
+  }
+  else {
+    return m_wire.at(iComponent-m_element.size());
+  }
+}
+
+// Read/write access:
+inline Pin       * Circuit::getPin(size_t iPin)                    {return m_pin.at(iPin);}
+inline BipolarElement   * Circuit::getElement(size_t iElement)     {return m_element.at(iElement);}
+inline Wire      * Circuit::getWire(size_t iWire)                  {return m_wire.at(iWire);}
+inline Node      * Circuit::getNode(size_t iNode)                  {return m_node.at(iNode).get();}
+inline Component * Circuit::getComponent(size_t iComponent)        {
+  if (iComponent<m_element.size()) {
+    return m_element.at(iComponent);
+  }
+  else {
+    return m_wire.at(iComponent-m_element.size());
+  }
+}
+
+inline const Eigen::MatrixXd & Circuit::getIncidenceMatrix() const {
+  return m_incidence;
+}
+
+
+inline const Eigen::MatrixXd & Circuit::getCMatrix() const {
+  return m_CMatrix;
+}
