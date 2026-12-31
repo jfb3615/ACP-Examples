@@ -1,6 +1,7 @@
 #include "QatPlotWidgets/PlotView.h"
 #include "QatPlotWidgets/setLightPalette.h"
 #include "QatPlotting/PlotStream.h"
+#include "QatPlotting/PlotKey.h"
 #include "QatPlotting/PlotFunction1D.h"
 #include "QatGenericFunctions/Sin.h"
 #include "QatGenericFunctions/Variable.h"
@@ -11,73 +12,123 @@
 #include <cstdlib>
 #include <iostream>
 #include <string>
-#include "Circuit/Capacitor.h"
+#include "Circuit/CircuitElement.h"
+#include <libgen.h>
+#include <dlfcn.h>
+
+CircuitElement *getElement (const std::string & elementName, const std::string & dso) {
+  
+  // In the dso, the name of the function is also encoded with
+  // the name of the animal:  eg makeSloth()
+  std::string createFunctionName = std::string("make")+elementName;
+  
+  //
+  // Loads the library:
+  //
+  void *handle = dlopen(dso.c_str(),RTLD_NOW);
+  if (!handle) {
+    std::cout << dlerror() << std::endl;
+    return nullptr;
+  }
+  //
+  // Gets the function which creates the circuit element
+  //
+  void *f = dlsym(handle,createFunctionName.c_str());
+  if (!f) {
+    std::cerr << dlerror() << std::endl;
+    return nullptr;
+  }
+  
+  typedef void * (*CreationMethod) ();
+  CreationMethod F = (CreationMethod) f;
+  
+  //
+  // Invoke the creation function, collect the animal.  
+  //
+  return (CircuitElement *) F();
+}
+
+
 
 int main (int argc, char * * argv) {
 
-  using namespace circuit;
-  // Automatically generated:-------------------------:
-  
-  std::string usage= std::string("usage: ") + argv[0]; 
-  if (argc!=1) {
+  // One single argument needed, the name of the circuit element to display.
+  std::string usage= std::string("usage: ") + argv[0] + " [Capacitor][Resistor][Inductor][Extension]" ; 
+  if (argc!=2) {
     std::cout << usage << std::endl;
   }
-  
-  
-  QApplication     app(argc,argv);
-  setLightPalette();
-  
-  QMainWindow window;
-  QToolBar *toolBar=window.addToolBar("Tools");
-  QAction  *quitAction=toolBar->addAction("Quit");
-  
-  quitAction->setShortcut(QKeySequence("q"));
-  QObject::connect(quitAction, &QAction::triggered, &app, &QApplication::quit);
-  
-  PlotView view({0.0, 0.01, -2.0, 2.0});
-  window.setCentralWidget(&view);
 
+  // We have arranged for the name of the dynamic shared
+  // object (dso) to be encoded with the name of the circuit
+  // element.  Search the "PLUGINS" directory next to the
+  // directory of the executable to locate this:
+
+  std::string path=dirname(argv[0])+std::string("/PLUGINS/");
+  std::string elementName=argv[1];
+  std::string dsoName=path+"lib"+elementName+".so";
+  
+  CircuitElement * element = getElement(elementName, dsoName);
+  if (!element) {
+    std::cerr << "Error creating element " << argv[0] << std::endl;
+    return -1;
+  }
+  
+  // The usual overheads of setting up a PlotView in a Window:=================== //
+  QApplication     app(argc,argv);                                                //
+  setLightPalette();                                                              //
+                                                                                  //
+  QMainWindow window;                                                             //  
+  QToolBar *toolBar=window.addToolBar("Tools");                                   //
+  QAction  *quitAction=toolBar->addAction("Quit");                                //
+                                                                                  //
+  quitAction->setShortcut(QKeySequence("q"));                                     //
+  QObject::connect(quitAction, &QAction::triggered, &app, &QApplication::quit);   //
+                                                                                  //
+  PlotView view({0.0, 12.0, -2.0, 2.0});                                          //
+  window.setCentralWidget(&view);                                                 //
+  //------------------------------------------------------------------------------//
+
+
+  // Get the current from the voltages and make plots:
   using namespace Genfun;
-  Capacitor C{"C1",0.001};
   Variable    T;
-  GENFUNCTION V=Sin()(1000*T);
-  std::unique_ptr<AbsFunction>  IPtr=C.currentFromVoltage(V);
+  const double ω{1.0};
+  GENFUNCTION V=Sin()(ω*T);
+  std::unique_ptr<const AbsFunction>  IPtr=element->currentFromVoltage(V);
 
   PlotFunction1D pV{V};
   PlotFunction1D pI{*IPtr};
 
+  // PlotFormatting:
+  {
+    PlotFunction1D::Properties prop;
+    prop.pen.setWidth(3);
+    prop.pen.setColor("blue");
+    pV.setProperties(prop);
+    prop.pen.setStyle(Qt::DotLine);
+    prop.pen.setColor("red");
+    pI.setProperties(prop);
+  }
+
+  // Plots --> View
   view.add(&pV);
   view.add(&pI);
   
-  PlotStream titleStream(view.titleTextEdit());
-  titleStream << PlotStream::Clear()
-	      << PlotStream::Center() 
-	      << PlotStream::Family("Arial") 
-	      << PlotStream::Size(16)
-	      << "Capacitor"
-	      << PlotStream::EndP();
-  
-  
-  PlotStream xLabelStream(view.xLabelTextEdit());
-  xLabelStream << PlotStream::Clear()
-	       << PlotStream::Center()
-	       << PlotStream::Family("Arial")
-	       << PlotStream::Size(16)
-	       << "time t"
-	       << PlotStream::EndP();
-  
-  PlotStream yLabelStream(view.yLabelTextEdit());
-  yLabelStream << PlotStream::Clear()
-	       << PlotStream::Center()
-	       << PlotStream::Family("Arial")
-	       << PlotStream::Size(16)
-	       << "I [amperes]"
-	       << PlotStream::EndP();
-  
-  
-  
+  // Label the Plots:
+  auto sz16=PlotStream::Size(16);
+  PlotStream(view.titleTextEdit())  << sz16 << element->name()   << PlotStream::EndP();
+  PlotStream(view.xLabelTextEdit()) << sz16 << "time [S]"        << PlotStream::EndP();
+  PlotStream(view.yLabelTextEdit()) << sz16 << "Response"        << PlotStream::EndP();
+
+  // Add a key to the plot:
+  PlotKey key(9,1.8);
+  key.add(&pV, "Voltage");
+  key.add(&pI, "Current");
+  view.add(&key);
+
+  // Interact:
   window.show();
-  app.exec();
-  return 1;
+  return app.exec();
+
 }
 
