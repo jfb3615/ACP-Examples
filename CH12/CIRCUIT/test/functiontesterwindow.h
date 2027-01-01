@@ -2,7 +2,7 @@
 #define FUNCTIONTESTERWINDOW_H
 
 #include <QMainWindow>
-#include "../CircuitFunction.h"
+#include "CIRCUIT/CircuitFunction.h"
 #include "QatPlotting/PlotFunction1D.h"
 #include "QatPlotting/PlotKey.h"
 #include "QatPlotting/RealArg.h"

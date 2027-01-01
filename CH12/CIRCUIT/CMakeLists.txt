@@ -1,5 +1,5 @@
 cmake_minimum_required(VERSION 3.28)
-set (target circuitView )
+set (target Circuit )
 project(${target} LANGUAGES CXX)
 
 set(CMAKE_BUILD_TYPE Release)
@@ -15,17 +15,18 @@ set(CMAKE_MACOSX_RPATH 1)
 set(CMAKE_BUILD_RPATH "${Qat_DIR}/../..")
 
 
-file(GLOB SOURCES CONFIGURE_DEPENDS "${CMAKE_CURRENT_SOURCE_DIR}/*.cpp")
+file(GLOB SOURCES CONFIGURE_DEPENDS "${CMAKE_CURRENT_SOURCE_DIR}/src/*.cpp")
 
-add_executable(${target} ${SOURCES})
-
+add_library(${target} STATIC ${SOURCES})
 
 target_compile_definitions(${target} PRIVATE __abstract= )
-
+target_include_directories (${target} PRIVATE "${CMAKE_CURRENT_SOURCE_DIR}")	
 
 target_link_libraries(${target} PRIVATE Qat::QatPlotWidgets Qat::QatPlotting
   Qat::QatDataModeling Qat::QatDataAnalysis Qat::QatGenericFunctions
   Qt6::Widgets Qt6::Core )
 
 add_subdirectory(test)
+add_subdirectory(apps)
+
 

@@ -12,19 +12,20 @@ set(CMAKE_BUILD_RPATH "${Qat_DIR}/../..")
 qt_standard_project_setup()
 
 qt_add_executable(testCircuitFunction
-    WIN32 MACOSX_BUNDLE
     main.cpp
     functiontesterwindow.cpp
     functiontesterwindow.h
     functiontesterwindow.ui
-    "${CMAKE_CURRENT_SOURCE_DIR}/../CircuitFunction.cpp"
 )
+
+target_include_directories (testCircuitFunction PRIVATE "${CMAKE_CURRENT_SOURCE_DIR}/..")
 
 target_link_libraries(testCircuitFunction
     PRIVATE
         Qt::Core
         Qt::Widgets
         Qat::QatPlotWidgets
+	Circuit
 )
 
 include(GNUInstallDirs)
