@@ -11,30 +11,13 @@ set(CMAKE_BUILD_RPATH "${Qat_DIR}/../..")
 
 qt_standard_project_setup()
 
-qt_add_executable(circuitView circuitView.cpp)
 
+set(APPLIST circuitView currentVsVoltage voltageVsCurrent)
 
-target_include_directories (circuitView PRIVATE "${CMAKE_CURRENT_SOURCE_DIR}/..")
+foreach(target IN LISTS APPLIST)
 
-target_link_libraries(circuitView
-    PRIVATE
-        Qt::Core
-        Qt::Widgets
-        Qat::QatPlotWidgets
-	Circuit
-)
+  qt_add_executable(${target} ${target}.cpp)
+  target_include_directories (${target} PRIVATE "${CMAKE_CURRENT_SOURCE_DIR}/..")
+  target_link_libraries(${target} PRIVATE Qt::Core Qt::Widgets Qat::QatPlotWidgets Circuit )
 
-include(GNUInstallDirs)
-
-install(TARGETS circuitView
-    BUNDLE  DESTINATION .
-    RUNTIME DESTINATION ${CMAKE_INSTALL_BINDIR}
-    LIBRARY DESTINATION ${CMAKE_INSTALL_LIBDIR}
-)
-
-qt_generate_deploy_app_script(
-    TARGET circuitView
-    OUTPUT_SCRIPT deploy_script
-    NO_UNSUPPORTED_PLATFORM_ERROR
-)
-install(SCRIPT ${deploy_script})
+endforeach()

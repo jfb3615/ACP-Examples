@@ -12,11 +12,11 @@
 #include <cstdlib>
 #include <iostream>
 #include <string>
-#include "Circuit/CircuitElement.h"
+#include "CIRCUIT/BipolarElement.h"
 #include <libgen.h>
 #include <dlfcn.h>
 
-CircuitElement *getElement (const std::string & elementName, const std::string & dso) {
+BipolarElement *getElement (const std::string & elementName, const std::string & dso) {
   
   // In the dso, the name of the function is also encoded with
   // the name of the animal:  eg makeSloth()
@@ -45,7 +45,7 @@ CircuitElement *getElement (const std::string & elementName, const std::string &
   //
   // Invoke the creation function, collect the animal.  
   //
-  return (CircuitElement *) F();
+  return (BipolarElement *) F();
 }
 
 
@@ -60,14 +60,14 @@ int main (int argc, char * * argv) {
 
   // We have arranged for the name of the dynamic shared
   // object (dso) to be encoded with the name of the circuit
-  // element.  Search the "PLUGINS" directory next to the
+  // element.  Search the "plugin-src" directory next to the
   // directory of the executable to locate this:
 
-  std::string path=dirname(argv[0])+std::string("/PLUGINS/");
+  std::string path=dirname(argv[0])+std::string("/../plugin-src/");
   std::string elementName=argv[1];
   std::string dsoName=path+"lib"+elementName+".so";
   
-  CircuitElement * element = getElement(elementName, dsoName);
+  BipolarElement * element = getElement(elementName, dsoName);
   if (!element) {
     std::cerr << "Error creating element " << argv[0] << std::endl;
     return -1;
@@ -94,7 +94,7 @@ int main (int argc, char * * argv) {
   Variable    T;
   const double ω{1.0};
   GENFUNCTION V=Sin()(ω*T);
-  std::unique_ptr<const AbsFunction>  IPtr=element->currentFromVoltage(V);
+  std::shared_ptr<const AbsFunction>  IPtr=element->currentFromVoltage(V,0.0);
 
   PlotFunction1D pV{V};
   PlotFunction1D pI{*IPtr};
@@ -116,7 +116,7 @@ int main (int argc, char * * argv) {
   
   // Label the Plots:
   auto sz16=PlotStream::Size(16);
-  PlotStream(view.titleTextEdit())  << sz16 << element->name()   << PlotStream::EndP();
+  PlotStream(view.titleTextEdit())  << sz16 << element->getName()   << PlotStream::EndP();
   PlotStream(view.xLabelTextEdit()) << sz16 << "time [S]"        << PlotStream::EndP();
   PlotStream(view.yLabelTextEdit()) << sz16 << "Response"        << PlotStream::EndP();
 

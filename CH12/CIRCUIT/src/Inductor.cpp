@@ -1,5 +1,4 @@
 #include "CIRCUIT/Inductor.h"
-#include "CIRCUIT/Integral.h"
 Inductor::Inductor(const std::string & name,double inductanceHenrys):
   BipolarElement(name),m_inductanceHenrys(inductanceHenrys)  {
 }

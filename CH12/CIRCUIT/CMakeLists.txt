@@ -20,6 +20,7 @@ file(GLOB SOURCES CONFIGURE_DEPENDS "${CMAKE_CURRENT_SOURCE_DIR}/src/*.cpp")
 add_library(${target} STATIC ${SOURCES})
 
 target_compile_definitions(${target} PRIVATE __abstract= )
+target_compile_options (${target} PRIVATE -fPIC) 
 target_include_directories (${target} PRIVATE "${CMAKE_CURRENT_SOURCE_DIR}")	
 
 target_link_libraries(${target} PRIVATE Qat::QatPlotWidgets Qat::QatPlotting
@@ -28,5 +29,6 @@ target_link_libraries(${target} PRIVATE Qat::QatPlotWidgets Qat::QatPlotting
 
 add_subdirectory(test)
 add_subdirectory(apps)
+add_subdirectory(plugin-src)
 
 

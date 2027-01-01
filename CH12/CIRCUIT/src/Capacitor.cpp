@@ -1,5 +1,4 @@
 #include "CIRCUIT/Capacitor.h"
-#include "CIRCUIT/Integral.h"
 Capacitor::Capacitor(const std::string & name,double capacitanceFarads):
   BipolarElement(name),m_capacitanceFarads(capacitanceFarads) {
 }
@@ -35,7 +34,7 @@ std::shared_ptr<const Genfun::AbsFunction> Capacitor::currentFromVoltage(const G
 }
 
 std::shared_ptr<const Genfun::AbsFunction> Capacitor::voltageFromCurrent(const Genfun::AbsFunction & current, double t0) const {
-  return std::shared_ptr<const Genfun::AbsFunction> (Genfun::Integral(current/m_capacitanceFarads,t0).clone());
+  return std::shared_ptr<const Genfun::AbsFunction> ((current.integrate(t0)/m_capacitanceFarads).clone());
 }
 
 
