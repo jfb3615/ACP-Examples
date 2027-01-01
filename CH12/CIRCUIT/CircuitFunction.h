@@ -1,10 +1,14 @@
 #include "QatGenericFunctions/AbsFunction.h"
 #include <memory>
 //------------------------------------------------------------------------------------------------------------//
-//                                                                                                                         //
-//                                                                                                                         //
-//                                                                                                                         //
-//-----------------------------------------------------------------------------------------------------------//
+//                                                                                                            //
+//  This function of one variable can be used with steppers, because it can be built up step by step.         //
+//  There are three ways of doing this:                                                                       //
+//         1) Use the pushPoint(x,y) to add points x,y .                                                      //
+//         2) Use the pushPoint(x,y,y') to add points. y' is the slope of the curve at the  endpoint.         //
+//         3) Set the function in "adjust" mode, adjust parameters pX, pY, then "flash" to accept.            //
+//                                                                                                            //
+//------------------------------------------------------------------------------------------------------------//
 #ifndef _CircuitFunction_h_
 #define _CircuitFunction_h_
 namespace Genfun {
@@ -15,9 +19,6 @@ namespace Genfun {
     
     public:
 
-    // Three adjustment modes. 
-    enum AdjustMode {NOADJUST, XYQADJUST};
-    
     // Constructor:
     CircuitFunction();
 
@@ -50,20 +51,21 @@ namespace Genfun {
     // Pop point:
     void popPoint();
 
-    void setAdjust (AdjustMode mode );
+    // adjust endpoint.  Position of endpoint controlled by parameters. 
+    void setAdjust ();
 
-    // flash
+    // flash endpoint.  Push adjusted values to the end-of-buffer if in
+    // adjust mode.  Otherwise, the call has no effect.
     void flash();
 
-    // for testing:
-    void dump() const;
-
+    // Get minimum and maximum values of the function. 
     double min() const;
     double max() const;
-    
+
+    // Parameters which control the location of the endpoint 
     Genfun::Parameter *pX(); 
     Genfun::Parameter *pY(); 
-    Genfun::Parameter *pQ(); 
+
   private:
     class Clockwork;
     std::shared_ptr<Clockwork> c;

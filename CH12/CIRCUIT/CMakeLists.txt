@@ -27,3 +27,5 @@ target_link_libraries(${target} PRIVATE Qat::QatPlotWidgets Qat::QatPlotting
   Qat::QatDataModeling Qat::QatDataAnalysis Qat::QatGenericFunctions
   Qt6::Widgets Qt6::Core )
 
+add_subdirectory(test)
+

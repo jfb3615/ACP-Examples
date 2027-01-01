@@ -73,7 +73,7 @@ void CircuitStepper::step(double delta) {
     m_initialized=true;
   }
   else {
-    for (size_t i=0;i<M;i++) m_V[i].setAdjust(CircuitFunction::XYQADJUST);
+    for (size_t i=0;i<M;i++) m_V[i].setAdjust();
     MinuitMinimizer minimizer(false);
 
     

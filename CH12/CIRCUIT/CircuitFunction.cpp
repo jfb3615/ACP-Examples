@@ -11,8 +11,7 @@ namespace Genfun {
     std::vector<double>                   cumul;
     Parameter                     pX{"X", 0.0, -1.0E6, 1.0E6}; // X  coordinate, final step
     Parameter                     pY{"Y", 0.0, -1.0E6, 1.0E6}; // Y  coordinate, final step
-    Parameter                     pQ{"Q", 0.0, -1.0E6, 1.0E6}; // Y' coordinate, final step
-    AdjustMode                            mode{NOADJUST};
+    bool                          adjustMode{false};
 
 
       // Add a point.
@@ -40,13 +39,13 @@ namespace Genfun {
 
    
     if (c->xPoints.size()==0) return 0;
-    if (c->mode!=NOADJUST) {
+    if (c->adjustMode) {
       pushPoint(c->xPoints.back().first+c->pX.getValue(),c->pY.getValue());
     }
 
     
     if (c->xPoints.size()==1) {
-      if (c->mode!=NOADJUST) c->popPoint();
+      if (c->adjustMode) c->popPoint();
       return c->xPoints[0].second;
     }
     
@@ -59,7 +58,7 @@ namespace Genfun {
       double x0=c->xPoints[0].first;
       double y0=c->xPoints[0].second;
       double m = c->Q[0];
-      if (c->mode!=NOADJUST) c->popPoint();
+      if (c->adjustMode) c->popPoint();
       return y0 + m*(x-x0);
       }
     else if (i==c->xPoints.size()) {
@@ -67,7 +66,7 @@ namespace Genfun {
       double x0=c->xPoints[N].first;
       double y0=c->xPoints[N].second;
       double m = c->Q[N];
-      if (c->mode!=NOADJUST) c->popPoint();
+      if (c->adjustMode) c->popPoint();
       return y0 + m*(x-x0);
     }
     else {
@@ -85,7 +84,7 @@ namespace Genfun {
       double b  = (m-Q1)*dx;
       double t = (x-x0)/dx;
       double u = (1-t);
-      if (c->mode!=NOADJUST) c->popPoint();
+      if (c->adjustMode) c->popPoint();
       return u*y0+t*y1 + t*u*(u*a + t*b);
     }
   }
@@ -177,7 +176,6 @@ namespace Genfun {
 
   Genfun::Parameter * CircuitFunction::pX() { return &c->pX;}
   Genfun::Parameter * CircuitFunction::pY() { return &c->pY;}
-  Genfun::Parameter * CircuitFunction::pQ() { return &c->pQ;}
 
   double CircuitFunction::min () const {
     auto itr=std::min_element( c->xPoints.begin(), c->xPoints.end(),
@@ -204,12 +202,12 @@ namespace Genfun {
   // Function Call
   double CircuitFunctionDerivative::operator() ( double x) const {
     if (c->xPoints.size()==0) return 0;
-    if (c->mode!=CircuitFunction::NOADJUST) {
+    if (c->adjustMode) {
       c->pushPoint(c->xPoints.back().first+c->pX.getValue(),c->pY.getValue());
     }
     
     if (c->xPoints.size()==1) {
-      if (c->mode!=CircuitFunction::NOADJUST) c->popPoint();
+      if (c->adjustMode) c->popPoint();
       return c->xPoints[0].second;
     }
     
@@ -221,13 +219,13 @@ namespace Genfun {
     unsigned int i = n-c->xPoints.begin();
     if (i==0) {      
       double m = c->Q[0];
-      if (c->mode!=CircuitFunction::NOADJUST) c->popPoint();
+      if (c->adjustMode) c->popPoint();
       return m;
     }
     else if (i==c->xPoints.size()) {
       unsigned int N=c->xPoints.size()-1;
       double m = c->Q[N];
-      if (c->mode!=CircuitFunction::NOADJUST) c->popPoint();
+      if (c->adjustMode) c->popPoint();
       return m;
     }
     else {
@@ -238,7 +236,7 @@ namespace Genfun {
       double Q1 = c->Q[i];
       double t = (x-x0)/dx;
       double u = (1-t);
-      if (c->mode!=CircuitFunction::NOADJUST) c->popPoint();
+      if (c->adjustMode) c->popPoint();
       return u*Q0+t*Q1;
     }
   }
@@ -254,13 +252,13 @@ namespace Genfun {
   double CircuitFunctionIntegral::operator() ( double x) const {
 
     if (c->xPoints.size()==0) return 0;
-    if (c->mode!=CircuitFunction::NOADJUST) {
+    if (c->adjustMode) {
       c->pushPoint(c->xPoints.back().first+c->pX.getValue(),c->pY.getValue());
     }
 
     
     if (c->xPoints.size()==1) {
-      if (c->mode!=CircuitFunction::NOADJUST) c->popPoint();
+      if (c->adjustMode) c->popPoint();
       return c->xPoints[0].second;
     }
 
@@ -272,13 +270,13 @@ namespace Genfun {
     unsigned int i = n-c->xPoints.begin();
     if (i==0) {      
       double m = c->cumul[0];
-      if (c->mode!=CircuitFunction::NOADJUST) c->popPoint();
+      if (c->adjustMode) c->popPoint();
       return m;
     }
     else if (i==c->xPoints.size()) {
       unsigned int N=c->xPoints.size()-1;
       double m = c->cumul[N];
-      if (c->mode!=CircuitFunction::NOADJUST) c->popPoint();
+      if (c->adjustMode) c->popPoint();
       return m;
     }
     else {
@@ -289,7 +287,7 @@ namespace Genfun {
       double C1 = c->cumul[i];
       double t = (x-x0)/dx;
       double u = (1-t);
-      if (c->mode!=CircuitFunction::NOADJUST) c->popPoint();
+      if (c->adjustMode) c->popPoint();
       double m= u*C0+t*C1;
       return m;
     }
@@ -304,22 +302,17 @@ namespace Genfun {
     return Derivative(deriv);
   }
 
-  void CircuitFunction::setAdjust (AdjustMode mode ){
-    c->mode=mode;
+  void CircuitFunction::setAdjust (){
+    c->adjustMode=true;
   }
 
     // flash
   void CircuitFunction::flash() {
-    pushPoint(c->xPoints.back().first+c->pX.getValue(),c->pY.getValue());
-    c->mode=NOADJUST;
+    if (c->adjustMode) pushPoint(c->xPoints.back().first+c->pX.getValue(),c->pY.getValue());
+    c->adjustMode=false;
   }
 
      
-  void CircuitFunction::dump() const {
-    for (const auto [x,y] : c->xPoints) {
-      std::cout << x  << " " << y << " "<< std::endl;
-    }
-  }
 
   
 }

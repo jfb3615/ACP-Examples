@@ -4,6 +4,7 @@
 #include <QMainWindow>
 #include "../CircuitFunction.h"
 #include "QatPlotting/PlotFunction1D.h"
+#include "QatPlotting/PlotKey.h"
 #include "QatPlotting/RealArg.h"
 
 QT_BEGIN_NAMESPACE
@@ -35,7 +36,7 @@ private:
     PlotFunction1D pF{f};
     PlotFunction1D pFPrime{f.prime()};
     PlotFunction1D pFAntiDeriv{f.integrate(0.0),RealArg::Gt(0.0)};
-
+    PlotKey        key{14.0,1.2};
 
 
 

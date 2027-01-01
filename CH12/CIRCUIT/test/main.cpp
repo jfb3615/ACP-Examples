@@ -8,10 +8,8 @@ int main(int argc, char *argv[])
     FunctionTesterWindow w;
 
     for (int i=0;i<100;i++) {
-    w.getFunction().pushPoint(i,sin(i/10.0));//,cos(i/10.0)/10.0);
+      w.getFunction().pushPoint(i/10.0,sin(i/10.0));//,cos(i/10.0)/10.0);
     }
-
-
 
 
     w.show();
